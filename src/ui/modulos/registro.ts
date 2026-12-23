@@ -14,6 +14,7 @@ import { ModCronogramas } from './Cronogramas';
 import { ModDocumentos } from './Documentos';
 import { ModEjecucion } from './Ejecucion';
 import { ModExportar } from './Exportar';
+import { ModGestion } from './Gestion';
 import { ModGG } from './GastosGenerales';
 import { ModInformes } from './Informes';
 import { ModInsumos } from './Insumos';
@@ -56,6 +57,7 @@ export const MODULOS: Record<ModuloId, ComponentType<{ ctx: Contexto }>> = {
   programa: ModPrograma,
   cronogramas: ModCronogramas,
   control: ModControl,
+  gestion: ModGestion,
   lps: ModLps,
   ejecucion: ModEjecucion,
   sigma: ModSigma,

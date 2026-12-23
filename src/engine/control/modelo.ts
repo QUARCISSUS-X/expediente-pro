@@ -2,6 +2,7 @@
 // Parte del motor de control (src/engine/control.ts reexporta todo).
 import { type Calidad, calidadVacia, normalizarCalidad } from '../calidad';
 import { type ConfigCcpm, configCcpmVacia, normalizarConfigCcpm } from '../ccpm';
+import { type Gestion, gestionVacia, normalizarGestion } from '../gestion';
 import { type Kanban, kanbanVacio, normalizarKanban } from '../kanban';
 import { type ConfigRiesgo, configRiesgoVacia, normalizarConfigRiesgo } from '../riesgo';
 import { num } from '../util';
@@ -356,11 +357,13 @@ export interface Control {
   plantillasInforme: PlantillaInforme[];
   /** Fotos y adjuntos: aquí solo la referencia; el archivo se guarda aparte (almacén `adjuntos`) para no engordar el proyecto. */
   adjuntos: Adjunto[];
+  // versión 3.1
+  gestion: Gestion; // tareas de gestión, eventos, equipo, matriz RACI y comunicaciones
 }
 
 /** Secciones del informe de obra (el constructor elige cuáles y en qué orden). */
 export type SeccionInforme =
-  | 'resumen' | 'avance' | 'curva' | 'evm' | 'valorizacion' | 'ppc' | 'restricciones' | 'calidad' | 'cambios' | 'riesgos' | 'bitacora' | 'fotos' | 'firmas';
+  | 'resumen' | 'avance' | 'curva' | 'evm' | 'valorizacion' | 'ppc' | 'restricciones' | 'calidad' | 'cambios' | 'riesgos' | 'tareas' | 'bitacora' | 'fotos' | 'firmas';
 
 export interface PlantillaInforme {
   id: string;
@@ -412,6 +415,7 @@ export function controlVacio(): Control {
     valor: valorVacio(),
     plantillasInforme: [],
     adjuntos: [],
+    gestion: gestionVacia(),
   };
 }
 
@@ -447,5 +451,6 @@ export function normalizarControl(x: unknown): Control {
     valorizarLiberado: c.valorizarLiberado === 'liberado' ? 'liberado' : 'observar',
     plantillasInforme: arr(c.plantillasInforme).map((x) => ({ ...x, secciones: arr(x.secciones) })),
     adjuntos: arr(c.adjuntos).filter((x) => x && typeof x.id === 'string'),
+    gestion: normalizarGestion(c.gestion),
   };
 }
