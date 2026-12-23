@@ -27,6 +27,7 @@ archivos grandes completos:
 | Validación (15 reglas), EETT y documentos | `engine/{validate,eett,documentos}.ts` | `ui/modulos/{Validacion,Documentos}.tsx` | — | `"las reglas detectan errores sembrados"` |
 | Cronograma CPM (red compartida) | `engine/schedule.ts` (`construirRed`, `pasadasCpm`, `calcularPrograma`) | `ui/modulos/Programa.tsx` | — | `"programación CPM"` |
 | **PMBOK – control y valor ganado** (sin flujo de caja) | `engine/control/{lineaBase,evm,valorizaciones,cambios,recursos}.ts` | `ui/modulos/Control.tsx` | Tablero, Valor ganado, Avance por partida, Valorizaciones, Cambios, Riesgos, Recursos, Cuaderno y RFI | `"línea base y valor ganado"`, `"valorizaciones"`, `"cambios"` |
+| **Gestión del proyecto** (tareas, calendario, revisión del plan, RACI) | `engine/gestion.ts` (modelo y ediciones), `engine/auditoria.ts` (`itemsGestion`, `proyectarTareas`, `auditar`, `entradasCalendario`), `engine/gestionDemo.ts` | `ui/modulos/Gestion.tsx` y sus pestañas `Gestion{Tablero,Calendario,Cronograma,Revision,Responsables,Dialogos}.tsx` | Tareas, Revisión del plan, Hitos, Matriz RACI, Comunicaciones (+ `.ics`): `export/gestion.ts` | `gestion.test.ts` |
 | Earned Schedule | `engine/control/evm.ts` (`cronogramaGanado`, `curvaPvDiaria`) | `Control.tsx` (pestaña Valor ganado) | Valor ganado (columnas ES…IEAC(t)) | `"Earned Schedule"` |
 | **Last Planner** (sin sectorización ni trenes) | `engine/control/lps.ts` | `ui/modulos/Lps.tsx` | Restricciones, Plan semanal, PPC | `"Last Planner"` |
 | **Lean Construction en ejecución** (apartado propio: rendimientos y frentes) | `engine/control/lean.ts` | `ui/modulos/Ejecucion.tsx` | Rendimientos, Cartas balance, Conteo cartas, Pérdidas, Inspecciones | `"lean y six sigma"` |
@@ -103,5 +104,5 @@ en una máquina Windows; en cada PR deja el instalador como artefacto y, al unir
 - Al unir el PR a `main`, GitHub crea la etiqueta `vX.Y.Z` y el release con el instalador, el portable y el ZIP (unos 10 minutos).
 
 ## Próximas etapas (no hacer sin pedido)
-El plan 3.0 (`docs/PLAN_V3.md`, etapas 1 a 7) está hecho. Queda la etapa 8, VDC/BIM (3.1): visor IFC, 5D y 4D, que necesita un lector IFC
+El plan 3.0 (`docs/PLAN_V3.md`, etapas 1 a 7) está hecho. Queda la etapa 8, VDC/BIM (sería la 3.2; la 3.1 fue gestión del proyecto): visor IFC, 5D y 4D, que necesita un lector IFC
 en WebAssembly (dependencia nueva: pedir confirmación antes). Leer solo la etapa que se pida.

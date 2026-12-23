@@ -121,6 +121,22 @@ prueba('búsqueda global (Ctrl+K) abre la ficha de una partida y el centro de pe
   await pg.getByRole('heading', { name: 'Centro de pendientes' }).waitFor({ timeout: 3000 });
 });
 
+prueba('gestión del proyecto: crear una tarea, moverla de estado y verla en el calendario', async (pg) => {
+  await ir(pg, 'Gestión del proyecto');
+  await pg.getByRole('button', { name: 'Nueva tarea' }).click();
+  const dlg = pg.getByRole('dialog', { name: /Nueva tarea/ });
+  await dlg.getByLabel('Tarea', { exact: true }).fill('Trámite de prueba');
+  await dlg.getByRole('button', { name: 'Guardar' }).click();
+  const tarjeta = pg.locator('.tarjeta-gestion', { hasText: 'Trámite de prueba' });
+  await tarjeta.waitFor({ timeout: 3000 });
+  await tarjeta.locator('select').selectOption('completada');
+  await pg.locator('.kanban-col[data-estado="completada"] .tarjeta-gestion', { hasText: 'Trámite de prueba' }).waitFor({ timeout: 3000 });
+  await pg.getByRole('tab', { name: 'Calendario' }).click();
+  await pg.locator('.cal-entrada', { hasText: 'Trámite de prueba' }).waitFor({ timeout: 3000 });
+  const [ics] = await Promise.all([pg.waitForEvent('download', { timeout: 10_000 }), pg.getByRole('button', { name: 'Exportar calendario (.ics)' }).click()]);
+  exigir(ics.suggestedFilename().endsWith('.ics'), ics.suggestedFilename());
+});
+
 prueba('exportar el ZIP no congela la pantalla', async (pg) => {
   await ir(pg, 'Exportar');
   // latido cada 50 ms: mide el mayor tiempo que la página quedó sin responder

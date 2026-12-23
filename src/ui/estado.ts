@@ -177,6 +177,7 @@ export type ModuloId =
   | 'validacion'
   | 'exportar'
   | 'control'
+  | 'gestion'
   | 'lps'
   | 'ejecucion'
   | 'sigma'

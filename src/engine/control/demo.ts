@@ -3,6 +3,7 @@
 import { firmasPorDefecto, puntosSugeridos } from '../calidad';
 import { enlazarRestriccion, generarTarjetas, moverTarjeta } from '../kanban';
 import { resumirRiesgo, simularRiesgo } from '../riesgo';
+import { demostracionGestion } from '../gestionDemo';
 import { type Resultados } from '../types';
 import { difDias, redondear, sumarDias, uid } from '../util';
 import { demostracionValor } from '../valorDemo';
@@ -296,6 +297,7 @@ export function controlDemostracion(r: Resultados): Control {
         dmaicId: '',
       });
   }
+  c.gestion = demostracionGestion(r, hoyDemo);
   // ingeniería de valor y costo meta
   c.valor = demostracionValor(r, hoyDemo);
   return c;
