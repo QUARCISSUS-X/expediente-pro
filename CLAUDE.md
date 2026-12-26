@@ -27,6 +27,8 @@ archivos grandes completos:
 | Validación (15 reglas), EETT y documentos | `engine/{validate,eett,documentos}.ts` | `ui/modulos/{Validacion,Documentos}.tsx` | — | `"las reglas detectan errores sembrados"` |
 | Cronograma CPM (red compartida) | `engine/schedule.ts` (`construirRed`, `pasadasCpm`, `calcularPrograma`) | `ui/modulos/Programa.tsx` | — | `"programación CPM"` |
 | **PMBOK – control y valor ganado** (sin flujo de caja) | `engine/control/{lineaBase,evm,valorizaciones,cambios,recursos}.ts` | `ui/modulos/Control.tsx` | Tablero, Valor ganado, Avance por partida, Valorizaciones, Cambios, Riesgos, Recursos, Cuaderno y RFI | `"línea base y valor ganado"`, `"valorizaciones"`, `"cambios"` |
+| **Costos de obra** (órdenes, gastos, costo real por rubro y de los cortes) | `engine/costos.ts` (modelo, `costoDeCortes`), `engine/costosResumen.ts` (`resumirCostos`, `alertasCostos`, `ordenesDesdeKanban`), `engine/costosDemo.ts` | `ui/modulos/Costos.tsx`; costo del corte en `Control.tsx` | Costos por recurso, Costos por título, Órdenes, Gastos: `export/costos.ts` | `costos.test.ts` |
+| **Gestión del proyecto** (tareas, calendario, revisión del plan, RACI) | `engine/gestion.ts` (modelo y ediciones), `engine/auditoria.ts` (`itemsGestion`, `proyectarTareas`, `auditar`, `entradasCalendario`), `engine/gestionDemo.ts` | `ui/modulos/Gestion.tsx` y sus pestañas `Gestion{Tablero,Calendario,Cronograma,Revision,Responsables,Dialogos}.tsx` | Tareas, Revisión del plan, Hitos, Matriz RACI, Comunicaciones (+ `.ics`): `export/gestion.ts` | `gestion.test.ts` |
 | Earned Schedule | `engine/control/evm.ts` (`cronogramaGanado`, `curvaPvDiaria`) | `Control.tsx` (pestaña Valor ganado) | Valor ganado (columnas ES…IEAC(t)) | `"Earned Schedule"` |
 | **Last Planner** (sin sectorización ni trenes) | `engine/control/lps.ts` | `ui/modulos/Lps.tsx` | Restricciones, Plan semanal, PPC | `"Last Planner"` |
 | **Lean Construction en ejecución** (apartado propio: rendimientos y frentes) | `engine/control/lean.ts` | `ui/modulos/Ejecucion.tsx` | Rendimientos, Cartas balance, Conteo cartas, Pérdidas, Inspecciones | `"lean y six sigma"` |
@@ -43,7 +45,7 @@ archivos grandes completos:
 | **Integridad de datos** (referencias rotas, repetidos, números no válidos) | `engine/integridad.ts` (`recorrer`) | `ui/modulos/Validacion.tsx` (sección Integridad) | Hoja Consistencia del reporte gerencial | `"integridad de datos"` |
 | Extensión de navegador (Firefox, Chrome/Edge) | — | misma interfaz; `extension/` (manifiesto base, fondo, íconos) y `scripts/extension.mjs` | — | `web-ext lint --source-dir dist-ext-firefox` |
 | **Banco de datos** (insumos, precios, análisis, cuadrillas, plantillas, proveedores; fusión e intercambio) | `engine/banco.ts` | `ui/modulos/Banco.tsx`, `ui/BancoDialogos.tsx` (fusión, actualizar precios, agregar del banco), almacén `ui/bancoAlmacen.ts`; formatos `io/banco.ts` (.epdb, Excel, CSV, listas externas); consola `cli/banco.ts` | — | `banco.test.ts` |
-| Versiones del proyecto, papelera y bitácora | `engine/bitacora.ts` | `ui/almacen.ts` (IndexedDB, copias, papelera, aviso entre pestañas), `ui/Copias.tsx`, `ui/modulos/Proyectos.tsx` | — | `cimientos.test.ts` |
+| Versiones del proyecto, papelera, bitácora y deshacer | `engine/bitacora.ts`, `engine/control/registroCambios.ts` (nombre de los cambios del control) | `ui/historia.ts` (editar, deshacer, rehacer), `ui/almacen.ts` (IndexedDB, copias, papelera, aviso entre pestañas), `ui/Copias.tsx`, `ui/modulos/Proyectos.tsx` | — | `cimientos.test.ts` |
 | Archivo de proyecto: esquema, migraciones y revisión al importar | `io/migrar.ts`, `io/migraciones/NN-*.ts`, `io/estructura.ts` | aviso de solo lectura en `ui/App.tsx` | — | `"esquema versionado"`, `"estructura del archivo"` |
 
 Piezas comunes (solo si la mejora las necesita):
@@ -70,6 +72,7 @@ Piezas comunes (solo si la mejora las necesita):
 2. Si guarda datos: campo nuevo en `Control` (`control/modelo.ts`), valor vacío en `controlVacio` y normalización en `normalizarControl`.
    Un campo nuevo del `Proyecto` (fuera de `control`) que cambie su forma lleva una migración numerada en `src/io/migraciones/` y sube `ESQUEMA_ACTUAL`.
    Las ediciones que el usuario querrá ver en la bitácora llevan etiqueta: `ctx.actualizar(cambio, 'Metrado de 02.03')`.
+   Las de `useControl().mut` se nombran solas: un apartado nuevo de `Control` se agrega a `NOMBRES` en `engine/control/registroCambios.ts`.
 3. Pantalla en `src/ui/modulos/<Funcion>.tsx`; registrarla en `electron/modulos.json` (con atajo único), `ModuloId` (`estado.ts`) y `ui/modulos/registro.ts`.
 4. Hoja(s) en `export/metodologias.ts` (o un archivo nuevo) e incluirlas en `tablasControl`; indicador en `control/tablero.ts` si es clave.
 5. Datos coherentes en `control/demo.ts`.
@@ -91,7 +94,7 @@ Piezas comunes (solo si la mejora las necesita):
     npx tsc --noEmit -p .                              # tipos (rápido)
     npx vitest run tests/metodologias.test.ts -t "kanban"   # solo la función tocada
     npm run build && npm run probar:modulo -- "Kanban de materiales"   # navegador: un módulo, capturas en capturas/
-Al terminar, una sola vez: `npm test`, `npm run e2e` (pruebas de extremo a extremo de `scripts/e2e.ts`) y `npm run probar:modulo -- --todos`.
+Al terminar, una sola vez: `npm test`, `npm run e2e` (pruebas de extremo a extremo de `scripts/e2e.ts`; `npm run e2e -- texto` corre solo las que lo tienen en el nombre) y `npm run probar:modulo -- --todos`.
 Playwright es dependencia de desarrollo; usa su Chromium si está instalado y, si no, Edge o Chrome del equipo.
 Antes de entregar: `npm run verificar` (tipos + pruebas + web + CLI + mapa + e2e).
 Escritorio: `xvfb-run -a` con Electron. Instalador de Windows: lo compila GitHub Actions (`.github/workflows/release-windows.yml`)
@@ -103,5 +106,5 @@ en una máquina Windows; en cada PR deja el instalador como artefacto y, al unir
 - Al unir el PR a `main`, GitHub crea la etiqueta `vX.Y.Z` y el release con el instalador, el portable y el ZIP (unos 10 minutos).
 
 ## Próximas etapas (no hacer sin pedido)
-El plan 3.0 (`docs/PLAN_V3.md`, etapas 1 a 7) está hecho. Queda la etapa 8, VDC/BIM (3.1): visor IFC, 5D y 4D, que necesita un lector IFC
+El plan 3.0 (`docs/PLAN_V3.md`, etapas 1 a 7) está hecho. Queda la etapa 8, VDC/BIM (sin número: la 3.1 fue gestión del proyecto y la 3.2, costo real por rubro): visor IFC, 5D y 4D, que necesita un lector IFC
 en WebAssembly (dependencia nueva: pedir confirmación antes). Leer solo la etapa que se pida.

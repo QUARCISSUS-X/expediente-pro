@@ -1,5 +1,6 @@
 // Valor ganado (PMBOK) y Earned Schedule: PV, EV, AC, SPI, CPI, EAC, ES, SPI(t), IEAC(t).
 // Parte del motor de control (src/engine/control.ts reexporta todo).
+import { costoDeCortes } from '../costos';
 import { Calendario } from '../schedule';
 import { type Resultados } from '../types';
 import { num, redondear, sumarDias } from '../util';
@@ -93,15 +94,21 @@ export function curvaPvDiaria(r: Resultados, lb: LineaBase): { fechas: string[];
 
 export const cortesOrdenados = (c: Control) => [...c.cortes].sort((a, b) => a.fecha.localeCompare(b.fecha));
 
+/** Cambios aprobados (adicionales menos deductivos) llevados a costo directo: sus montos son sin IGV, con GG y utilidad. */
+export function cambiosACostoDirecto(c: Pick<Control, 'cambios'>, base: Pick<LineaBase, 'costoDirecto' | 'subtotal'>): number {
+  const neto = c.cambios.filter((x) => x.estado === 'aprobado').reduce((s, x) => s + (x.tipo === 'adicional' ? num(x.monto) : x.tipo === 'deductivo' ? -Math.abs(num(x.monto)) : 0), 0);
+  return base.subtotal > 0 ? (neto * base.costoDirecto) / base.subtotal : 0;
+}
+
 export function calcularEvm(r: Resultados, c: Control): Evm | null {
   const lb = c.lineaBase;
   if (!lb) return null;
   const cal = calendarioDe(r, lb.inicio);
   const bac = lb.partidas.reduce((s, b) => s + b.parcial, 0);
   // presupuesto vigente: la línea base más los adicionales y menos los deductivos aprobados, llevados a costo directo
-  // (los montos de los cambios son sin IGV, con GG y utilidad); se usa para EAC, VAC y TCPI
-  const neto = c.cambios.filter((x) => x.estado === 'aprobado').reduce((s, x) => s + (x.tipo === 'adicional' ? num(x.monto) : x.tipo === 'deductivo' ? -Math.abs(num(x.monto)) : 0), 0);
-  const bacVigente = bac + (lb.subtotal > 0 ? (neto * lb.costoDirecto) / lb.subtotal : 0);
+  // se usa para EAC, VAC y TCPI
+  const bacVigente = bac + cambiosACostoDirecto(c, lb);
+  const costos = costoDeCortes(c);
   const cortes = cortesOrdenados(c);
   const { pv: pvDias } = curvaPvDiaria(r, lb);
   const pd = pvDias.length;
@@ -111,8 +118,9 @@ export function calcularEvm(r: Resultados, c: Control): Evm | null {
   const puntos: PuntoEvm[] = [];
   for (const k of cortes) {
     for (const [id, m] of Object.entries(k.metrados)) acum[id] = (acum[id] ?? 0) + num(m);
-    if (k.costoReal === null || k.costoReal === undefined || (k.costoReal as unknown) === '') acConocido = false;
-    else acAcum += num(k.costoReal);
+    const costo = costos.get(k.id)?.monto ?? null;
+    if (costo === null) acConocido = false;
+    else acAcum += costo;
     let ev = 0;
     let pv = 0;
     for (const b of lb.partidas) {

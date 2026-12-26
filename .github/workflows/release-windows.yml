@@ -59,6 +59,18 @@ jobs:
           npx vite build
           npm run cli:build
 
+      - name: Pruebas de extremo a extremo (con el Edge del equipo)
+        run: npm run e2e
+
+      - name: Capturas de las pruebas que fallaron
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-e2e
+          path: capturas/e2e/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Compilar instalador y portable de Windows
         run: npx electron-builder --win nsis portable --x64 --publish never
         env:

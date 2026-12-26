@@ -66,7 +66,7 @@ export function Copias({ ctx, alCerrar }: { ctx: Contexto; alCerrar: () => void 
         </div>
       )}
       <h3 style={{ margin: '16px 0 6px' }}>Bitácora de cambios</h3>
-      <p className="pequeno" style={{ marginTop: 0 }}>Los últimos {MAX_BITACORA} cambios con nombre (metrados, precios, análisis, partidas, versiones restauradas). Viaja con el archivo del proyecto y alimenta los informes.</p>
+      <p className="pequeno" style={{ marginTop: 0 }}>Los últimos {MAX_BITACORA} cambios con nombre (metrados, precios, análisis, partidas, versiones restauradas, control de obra). Viaja con el archivo del proyecto y alimenta los informes.</p>
       {bitacora.length === 0 ? <div className="vacio"><p>Todavía no hay cambios anotados.</p></div> : (
         <div className="tabla-marco" style={{ maxHeight: 260 }}>
           <table className="tabla" aria-label="Bitácora de cambios">

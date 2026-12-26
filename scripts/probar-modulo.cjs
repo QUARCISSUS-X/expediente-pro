@@ -12,7 +12,7 @@ const path = require('path');
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/npm-tools/node_modules/playwright'); }
 
-const CONTROL = ['Control y valor ganado', 'Last Planner', 'Ejecución lean', 'Calidad Six Sigma', 'Riesgo de plazo y costo', 'Cadena crítica', 'Kanban de materiales', 'Plan de calidad ISO 9001', 'Ingeniería de valor y costo meta'];
+const CONTROL = ['Control y valor ganado', 'Costos de obra', 'Gestión del proyecto', 'Last Planner', 'Ejecución lean', 'Calidad Six Sigma', 'Riesgo de plazo y costo', 'Cadena crítica', 'Kanban de materiales', 'Plan de calidad ISO 9001', 'Ingeniería de valor y costo meta'];
 const args = process.argv.slice(2);
 const modulos = args.includes('--todos') ? CONTROL : args;
 if (!modulos.length) { console.error('Indique el módulo: node scripts/probar-modulo.cjs "Kanban de materiales"'); process.exit(2); }

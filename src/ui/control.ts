@@ -1,9 +1,13 @@
 // Ayudas comunes de los módulos de control de ejecución.
 import { useMemo } from 'react';
-import { type Control, controlVacio, normalizarControl } from '../engine/control';
-import type { Resultados } from '../engine/types';
+import { type Control, controlVacio, describirCambioControl, normalizarControl } from '../engine/control';
+import type { Proyecto, Resultados } from '../engine/types';
 import { fechaCorta, fmt } from '../engine/util';
 import type { Contexto } from './estado';
+
+/** Cambio del control para la bitácora (un proyecto sin control se compara con uno vacío). */
+const etiquetaControl = (antes: Proyecto, despues: Proyecto) =>
+  describirCambioControl((antes.control ?? controlVacio()) as Control, (despues.control ?? controlVacio()) as Control);
 
 export function useControl(ctx: Contexto) {
   const c = useMemo(() => normalizarControl(ctx.proyecto.control), [ctx.proyecto.control]);
@@ -11,7 +15,7 @@ export function useControl(ctx: Contexto) {
     ctx.actualizar((d) => {
       if (!d.control) d.control = controlVacio();
       fn(d.control as unknown as Control);
-    });
+    }, etiquetaControl);
   return { c, mut };
 }
 
