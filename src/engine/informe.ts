@@ -1,12 +1,14 @@
 // Informe semanal y mensual de obra: arma del periodo elegido el avance, la curva S, el valor ganado, el PPC, las restricciones,
 // la calidad, los cambios, los riesgos, el cuaderno y las fotos; sale como Documento (Word y PDF) y como variables para plantillas.
 import { datosCabecera, variablesProyecto } from './cabecera';
+import { type Auditoria, auditar, textoHito } from './auditoria';
 import { protocoloLiberado } from './calidad';
 import {
   calcularEvm, calcularPpc, calcularTablero, calcularValorizaciones, type Control, cortesOrdenados, lunesDe, nivelRiesgo, normalizarControl, pareto,
   resumirCambios, type Adjunto, type PlantillaInforme, type SeccionInforme, type Tablero,
 } from './control';
 import { type Bloque, type Documento, firmasProyecto } from './documentos';
+import { ESTADOS_TAREA } from './gestion';
 import type { Logo, Resultados } from './types';
 import { fechaCorta, fechaLarga, fmt, num, redondear, sumarDias } from './util';
 
@@ -23,6 +25,7 @@ export const SECCIONES_INFORME: { id: SeccionInforme; nombre: string }[] = [
   { id: 'calidad', nombre: 'Calidad: protocolos y no conformidades' },
   { id: 'cambios', nombre: 'Cambios: adicionales, deductivos y ampliaciones' },
   { id: 'riesgos', nombre: 'Riesgos abiertos' },
+  { id: 'tareas', nombre: 'Tareas de gestión e hitos' },
   { id: 'bitacora', nombre: 'Cuaderno de obra y consultas del periodo' },
   { id: 'fotos', nombre: 'Panel fotográfico' },
   { id: 'firmas', nombre: 'Firmas' },
@@ -127,6 +130,7 @@ export interface DatosInforme {
   cambiosPeriodo: { numero: string; tipo: string; fecha: string; descripcion: string; monto: number; plazo: number; estado: string }[];
   cambios: ReturnType<typeof resumirCambios>;
   riesgos: { descripcion: string; nivel: number; respuesta: string; responsable: string }[];
+  gestion: Pick<Auditoria, 'hitos'> & { tareas: { codigo: string; nombre: string; responsable: string; fin: string; avance: number; situacion: string }[] };
   registros: { tipo: string; numero: string; fecha: string; asunto: string; estado: string }[];
   fotos: Adjunto[];
 }
@@ -135,6 +139,19 @@ const nombrePartida = (r: Resultados) => {
   const m = new Map(r.hojas.map((h) => [h.partida.id, `${h.partida.codigo} ${h.partida.descripcion}`]));
   return (id: string | undefined) => (id ? m.get(id) ?? '' : '');
 };
+
+/** Tareas que vencen hasta una semana después del periodo o siguen abiertas de antes, y los hitos. */
+function gestionInforme(r: Resultados, c: Control, periodo: Periodo): DatosInforme['gestion'] {
+  const a = auditar(r, c, periodo.fin);
+  const nombre = new Map(ESTADOS_TAREA.map((e) => [e.id, e.texto]));
+  return {
+    hitos: a.hitos,
+    tareas: a.items
+      .filter((x) => x.origen === 'tarea' && !!x.fin && x.fin <= sumarDias(periodo.fin, 7) && (x.estado !== 'completada' || x.fin >= periodo.inicio))
+      .sort((x, y) => x.fin.localeCompare(y.fin))
+      .map((x) => ({ codigo: x.codigo, nombre: x.nombre, responsable: x.responsable, fin: x.fin, avance: x.avance, situacion: x.atrasada ? 'Atrasada' : nombre.get(x.estado) ?? '' })),
+  };
+}
 
 export function datosInforme(r: Resultados, periodo: Periodo): DatosInforme {
   const c = normalizarControl(r.proyecto.control);
@@ -210,6 +227,7 @@ export function datosInforme(r: Resultados, periodo: Periodo): DatosInforme {
     cambiosPeriodo: c.cambios.filter((x) => dentro(x.fecha, periodo)).map((x) => ({ numero: x.numero, tipo: nombreTipo[x.tipo] ?? x.tipo, fecha: x.fecha, descripcion: x.descripcion, monto: num(x.monto), plazo: num(x.plazoDias), estado: x.estado })),
     cambios: tablero.cambios,
     riesgos: c.riesgos.filter((x) => x.estado !== 'cerrado').map((x) => ({ descripcion: x.descripcion, nivel: nivelRiesgo(x), respuesta: x.respuesta, responsable: x.responsable })).sort((a, b) => b.nivel - a.nivel),
+    gestion: gestionInforme(r, cc, periodo),
     registros: c.registros.filter((x) => dentro(x.fecha, periodo)).map((x) => ({ tipo: x.tipo, numero: x.numero, fecha: x.fecha, asunto: x.asunto, estado: x.estado })),
     fotos: c.adjuntos.filter((x) => /^image\/(png|jpe?g)/i.test(x.tipo) && dentro(x.fecha, periodo)),
   };
@@ -325,6 +343,14 @@ export function documentoInforme(r: Resultados, d: DatosInforme, op: OpcionesInf
         if (d.protocolos.length) b.push({ t: 'tabla', cabecera: ['Protocolo', 'Partida', 'Fecha', 'Resultado', 'Liberado'], anchos: [14, 40, 14, 18, 14], alinear: ['l', 'l', 'c', 'l', 'c'], filas: d.protocolos.map((x) => [x.numero, x.partida, fc(x.fecha), x.resultado.replace('_', ' '), x.liberado ? 'Sí' : 'No']) });
         if (d.pnc.length) b.push({ t: 'tabla', cabecera: ['PNC', 'Partida', 'Fecha', 'Descripción', 'Estado'], anchos: [10, 28, 12, 38, 12], alinear: ['l', 'l', 'c', 'l', 'l'], filas: d.pnc.map((x) => [x.numero, x.partida, fc(x.fecha), x.descripcion, x.estado]) });
         break;
+      case 'tareas': {
+        h('Tareas de gestión e hitos');
+        const { tareas, hitos } = d.gestion;
+        if (!tareas.length && !hitos.length) { b.push({ t: 'p', texto: 'Sin tareas ni hitos registrados.' }); break; }
+        if (tareas.length) b.push({ t: 'tabla', cabecera: ['Cód.', 'Tarea', 'Responsable', 'Vence', 'Avance', 'Situación'], anchos: [8, 38, 20, 12, 9, 13], alinear: ['l', 'l', 'l', 'c', 'r', 'l'], filas: tareas.map((x) => [x.codigo, x.nombre, x.responsable || 'Sin asignar', fc(x.fin), pct(x.avance, 0), x.situacion]) });
+        if (hitos.length) b.push({ t: 'tabla', cabecera: ['Hito', 'Compromiso', 'Fecha prevista', 'Evaluación'], anchos: [46, 16, 16, 22], alinear: ['l', 'c', 'c', 'l'], filas: hitos.map((x) => [x.nombre, fc(x.compromiso), fc(x.prevista), textoHito(x)]) });
+        break;
+      }
       case 'cambios': {
         h('Cambios');
         const k = d.cambios;

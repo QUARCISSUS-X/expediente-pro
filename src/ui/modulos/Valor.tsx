@@ -171,7 +171,7 @@ function Alternativas({ ctx }: { ctx: Contexto }) {
     const lb = c.lineaBase ? '\n\nLa línea base de control no cambia: queda como estaba al congelarla.' : '';
     if (!window.confirm(`Se aplicará ${x.codigo} al presupuesto.\n\n${nombreAmbito(r, x.ambitoId)}\nCosto directo: ${fmt(antes, 2)} → ${fmt(despues, 2)} (${fmt(despues - antes, 2)})\n\nSe guarda un respaldo para deshacerlo cuando quiera.${lb}`)) return;
     let error: string | null = null;
-    ctx.actualizar((d) => { error = aplicarAlternativa(d, x, antes, hoyIso()); });
+    ctx.actualizar((d) => { error = aplicarAlternativa(d, x, antes, hoyIso()); }, `Alternativa ${x.codigo} aplicada al presupuesto`);
     ctx.avisar(error ?? `${x.codigo} aplicada al presupuesto`, !!error);
   };
   // ingeniería de valor → versiones: la alternativa se guarda como versión nueva (sin tocar el presupuesto) para compararla
@@ -188,7 +188,7 @@ function Alternativas({ ctx }: { ctx: Contexto }) {
   const deshacer = (x: Alternativa) => {
     if (!window.confirm(`Se devolverá la partida, su APU y sus metrados a como estaban antes de aplicar ${x.codigo}. ¿Continuar?`)) return;
     let error: string | null = null;
-    ctx.actualizar((d) => { error = deshacerAlternativa(d, x.id); });
+    ctx.actualizar((d) => { error = deshacerAlternativa(d, x.id); }, `Alternativa ${x.codigo} deshecha`);
     ctx.avisar(error ?? `${x.codigo} deshecha: el presupuesto volvió a su versión anterior`, !!error);
   };
   return (

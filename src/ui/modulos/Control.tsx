@@ -102,7 +102,7 @@ function SinLineaBase({ ctx }: { ctx: Contexto }) {
               const demo = controlDemostracion(r);
               ctx.actualizar((d) => {
                 d.control = demo;
-              });
+              }, 'Datos de demostración del control cargados');
               ctx.avisar('Datos de demostración cargados (se pueden borrar desde Línea base y avance)');
             }}
           >
@@ -251,7 +251,7 @@ function Avance({ ctx }: { ctx: Contexto }) {
             className="boton chico peligro"
             onClick={() => {
               if (!confirm('¿Borrar la línea base y todos los datos de control (cortes, Last Planner, lean, six sigma)? No afecta el expediente.')) return;
-              ctx.actualizar((d) => { delete d.control; });
+              ctx.actualizar((d) => { delete d.control; }, 'Datos del control de obra borrados');
             }}
           >
             Borrar control
@@ -498,7 +498,7 @@ function Riesgos({ ctx }: { ctx: Contexto }) {
             title="Agrega la contingencia de los riesgos abiertos como gasto general fijo del expediente"
             onClick={() => {
               if (!confirm(`¿Agregar ${m} ${fmt(contingencia)} de contingencia a los gastos generales fijos del expediente?`)) return;
-              ctx.actualizar((d) => void d.gg.push({ id: uid('gg'), grupo: 'fijo', rubro: 'Contingencias', descripcion: 'Reserva de contingencia por riesgos identificados', unidad: 'glb', cantidad: 1, duracion: 1, precio: Math.round(contingencia * 100) / 100, participacion: 100 }));
+              ctx.actualizar((d) => void d.gg.push({ id: uid('gg'), grupo: 'fijo', rubro: 'Contingencias', descripcion: 'Reserva de contingencia por riesgos identificados', unidad: 'glb', cantidad: 1, duracion: 1, precio: Math.round(contingencia * 100) / 100, participacion: 100 }), 'Contingencia de riesgos a gastos generales');
               ctx.avisar('Contingencia agregada a los gastos generales');
             }}
           >

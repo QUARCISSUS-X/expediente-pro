@@ -4,6 +4,7 @@
 import { protocoloLiberado } from './calidad';
 import type { Control, Restriccion } from './control';
 import { lunesDe } from './control/fechas';
+import { abierta, atrasada } from './gestion';
 import { alertaTarjeta, recibido } from './kanban';
 import type { Resultados } from './types';
 import { num, redondear, sumarDias } from './util';
@@ -180,6 +181,13 @@ export function centroPendientes(r: Resultados, hoy: string): Pendiente[] {
     for (const x of c.registros) if (x.estado === 'abierto' && x.fechaLimite) out.push({ modulo: 'control', nivel: x.fechaLimite < hoy ? 'error' : 'info', grupo: 'Cuaderno y consultas', texto: `${x.tipo === 'rfi' ? 'Consulta' : 'Registro'} ${x.numero}: ${x.asunto}${x.fechaLimite < hoy ? ' (vencida)' : ''}`, partidaId: x.partidaId, fecha: x.fechaLimite });
     for (const x of c.cambios) if (x.estado === 'propuesto') out.push({ modulo: 'control', nivel: 'info', grupo: 'Cambios', texto: `${x.tipo === 'deductivo' ? 'Deductivo' : x.tipo === 'adicional' ? 'Adicional' : 'Cambio'} ${x.numero} por aprobar: ${x.descripcion}`, fecha: x.fecha });
     for (const x of c.riesgos) if (x.estado !== 'cerrado' && num(x.probabilidad, 1) * num(x.impacto, 1) >= 15) out.push({ modulo: 'control', nivel: 'advertencia', grupo: 'Riesgos', texto: `Riesgo crítico abierto: ${x.descripcion}` });
+    // un control guardado antes de la 3.1 puede llegar aquí sin normalizar
+    for (const t of c.gestion?.tareas ?? []) {
+      if (!abierta(t) || !t.fin) continue;
+      const vencida = atrasada(t, hoy);
+      if (!vencida && t.estado !== 'bloqueada' && t.fin > sumarDias(hoy, 7)) continue;
+      out.push({ modulo: 'gestion', nivel: vencida ? 'error' : 'advertencia', grupo: 'Tareas', texto: `${t.codigo} ${t.nombre}${vencida ? ' (atrasada)' : t.estado === 'bloqueada' ? ' (bloqueada)' : ' (vence esta semana)'}${t.responsable ? ` · ${t.responsable}` : ' · sin responsable'}`, partidaId: t.partidaId || undefined, fecha: t.fin });
+    }
   }
   const orden = { error: 0, advertencia: 1, info: 2 };
   return out.sort((a, b) => orden[a.nivel] - orden[b.nivel] || (a.fecha ?? '9999').localeCompare(b.fecha ?? '9999') || a.grupo.localeCompare(b.grupo));

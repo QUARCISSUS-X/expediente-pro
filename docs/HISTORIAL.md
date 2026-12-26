@@ -1,5 +1,24 @@
 # Historial de versiones
 
+## Versión 3.1.1 – arreglos
+- **Avisos con el conteo correcto:** «Generar tarjetas» del Kanban podía decir que no había tarjetas nuevas aunque sí las agregaba. La causa estaba en la función común de edición, así que también quedan corregidos los puntos de inspección sugeridos, la importación de precios, los errores al aplicar una alternativa de valor y las acciones de la cinta (duplicar, cambiar de nivel).
+- **Bitácora del control de obra:** los cambios de cortes, restricciones, plan semanal, calidad, kanban, tareas y demás apartados quedan anotados con su nombre («Restricciones: registro nuevo»). También aplicar o deshacer una alternativa de valor y cargar o borrar los datos de control.
+- **Tema oscuro:** se leen los textos de la barra de herramientas, y se ven las líneas del diagrama de causa y efecto, la barra de avance real del Gantt y los bordes de los totales.
+- **Publicación:** GitHub corre también las pruebas de extremo a extremo antes de armar el instalador; si una falla, no se publica y deja las capturas.
+- Código: `src/ui/historia.ts` (historial de edición sin React), `src/engine/control/registroCambios.ts`. `npm run e2e -- kanban` corre solo las pruebas con ese texto. Pruebas en `tests/arreglos311.test.ts`.
+
+## Versión 3.1 – gestión del proyecto
+Lleva al programa, con reglas fijas y sin IA, lo que muestra un reel sobre gestión de proyectos con Claude (@mecinhome, 20/11/2026): tablero, calendario, cronograma, revisión del plan y responsables en un solo lugar.
+- **Módulo Gestión del proyecto** (grupo Control de obra, Ctrl+Shift+G en la app): las tareas que no son partidas (permisos, compras, contratos, cierre) junto con las partidas del cronograma. El avance de las partidas sale de los cortes, sus fechas de la línea base, su responsable del frente y su bloqueo de las restricciones vencidas; no se registran de nuevo.
+- **Tablero:** Pendiente, En curso, Bloqueada y Completada, con filtros por responsable, fase y prioridad. Las tareas se arrastran; las partidas abren su ficha. El botón «Agregar tareas de arranque y cierre» carga 13 tareas habituales con fechas según el cronograma.
+- **Calendario** del mes con tareas, hitos, reuniones que se repiten, feriados, cortes, consultas, restricciones, partidas y materiales, y exportación **.ics** para Google Calendar, Outlook o el teléfono.
+- **Cronograma de tareas:** Gantt por fase con avance, predecesoras y **fin proyectado** a la fecha de análisis (en días laborables).
+- **Revisión del plan:** las tres acciones más urgentes, atrasos, riesgos (vence en 5 días laborables con menos de 80 %, o va más de 20 puntos por debajo del tiempo transcurrido), bloqueos, precedencias incumplidas, tareas sin responsable, sobrecarga por persona, hitos con su margen y avance por fase.
+- **Responsables:** equipo, matriz RACI por fase (avisa si no hay un solo A y al menos un R) y plan de comunicaciones.
+- **Cronograma de ejecución:** el Gantt muestra el avance real y la fecha del último corte, resalta la ruta crítica y tiene escala por meses, semanas o días.
+- **Enlaces:** las tareas atrasadas, bloqueadas o por vencer aparecen en el Centro de pendientes; el informe de obra tiene la sección «Tareas de gestión e hitos»; el Excel de control suma las hojas Tareas, Revisión del plan, Hitos, Matriz RACI y Comunicaciones.
+- Código: `src/engine/{gestion,auditoria,gestionDemo}.ts`, `src/export/gestion.ts`, `src/ui/modulos/Gestion*.tsx`. Pruebas en `tests/gestion.test.ts`.
+
 ## Versión 3.0 – cierre del plan 3.0
 Séptima etapa: experiencia de uso, guía, pruebas de cierre y limpieza. Con ella el programa pasa a ser una plataforma: banco de datos propio (2.8), presupuesto avanzado (2.9), apartados integrados (2.10), informes de obra y portafolio (2.11) y plataformas (2.12).
 - **Recorrido inicial:** en un proyecto nuevo en blanco aparece una guía paso a paso (datos del proyecto, banco, presupuesto, cronograma, validación, entregables y control de obra) con el botón para ir a cada módulo; se vuelve a abrir con **?** en la barra.

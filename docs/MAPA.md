@@ -8,6 +8,10 @@ Generado con `npm run mapa` (no editar a mano). Cada símbolo indica su línea: 
 Análisis gerencial del expediente: costo por título, composición, clasificación ABC, curva S, índices y alertas.
 ClaseAbcᵗ:6 · ItemAbcᵗ:8 · Abcᵗ:21 · ParteCostoᵗ:27 · Analisisᵗ:34 · clasificarAbc:66 · analizar:88
 
+### `src/engine/auditoria.ts` · 352 líneas
+Lectura conjunta de tareas y partidas para la gestión del proyecto: tablero, proyección de fechas, revisión del plan
+DIAS_AVISO:11 · AVANCE_MINIMO:12 · MARGEN_JUSTO:14 · MAX_SIMULTANEAS:15 · ItemGestionᵗ:21 · itemsGestion:44 · Proyeccionᵗ:84 · proyectarTareas:94 · TipoHallazgoᵗ:121 · NOMBRE_HALLAZGO:122 · Hallazgoᵗ:126 · EvaluacionHitoᵗ:139 · textoHito:147 · CargaPersonaᵗ:154 · Auditoriaᵗ:156 · auditar:169 · accionesUrgentes:201 · TipoEntradaᵗ:301 · TIPOS_ENTRADA:302 · EntradaCalendarioᵗ:314 · entradasCalendario:328
+
 ### `src/engine/banco.ts` · 410 líneas
 Banco de datos propio (fuera de los proyectos): insumos, precios con fecha y fuente, análisis, cuadrillas, plantillas y
 FuentePrecioᵗ:12 · FUENTES_PRECIO:13 · InsumoBancoᵗ:21 · PrecioBancoᵗ:33 · AnalisisBancoᵗ:45 · CuadrillaBancoᵗ:57 · TipoPlantillaᵗ:64 · PlantillaBancoᵗ:65 · ProveedorBancoᵗ:73 · Bancoᵗ:84 · Tablaᵗ:93 · TABLAS:94 · bancoVacio:103 · claveFila:106 · normalizarBanco:124 · resumenBanco:148 · canonico:153 · sumaComprobacion:163 · ordenarBanco:173 · bancoInicial:184 · EstadoFilaᵗ:203 · Decisionᵗ:204 · FilaComparadaᵗ:206 · Comparacionᵗ:215 · compararBancos:224 · fusionarBancos:257 · historialPrecio:278 · precioVigente:284 · DiferenciaPrecioᵗ:289 · compararPrecios:302 · aplicarPrecios:317 · clavePartida:335 · OpcionesEnvioᵗ:340 · bancoDesdeProyecto:349 · insumoDesdeBanco:371 · completarInsumos:386 · partidaTipoDe:398 · nuevoCodigoBanco:403
@@ -32,7 +36,7 @@ MetodoColchonᵗ:8 · ConfigCcpmᵗ:10 · configCcpmVacia:16 · normalizarConfig
 Núcleo de costos: metrados, APU, presupuesto, gastos generales, pie e insumos.
 CAMPOS_METRADO:10 · parcialMetrado:14 · metradosPorPartida:20 · tipoCambio:28 · mapaInsumos:36 · insumosSinTipoCambio:46 · ResolverSubpartidaᵗ:51 · calcularApu:55 · ordenarPartidas:127 · construirPresupuesto:131 · costoDirecto:162 · calcularGG:166 · calcularPie:181 · relacionInsumos:199
 
-### `src/engine/control.ts` · 17 líneas
+### `src/engine/control.ts` · 18 líneas
 Control de proyectos durante la ejecución. Cada fase vive en su archivo de src/engine/control/;
 
 ### `src/engine/documentos.ts` · 363 líneas
@@ -51,17 +55,25 @@ TIPOS_ESCENARIO:7 · crearEscenario:17 · proyectoDeEscenario:30 · restaurarEsc
 Evaluador propio de fórmulas aritméticas para metrados («2*(3.5+4.2)», «12,5/2»), sin eval ni new Function
 ErrorExpresion:4 · evaluarExpresion:28 · esFormula:82 · formulaExcel:88
 
+### `src/engine/gestion.ts` · 266 líneas
+Gestión del proyecto: tareas de gestión (las que no son partidas), eventos con repetición, equipo, matriz RACI y plan de comunicaciones.
+EstadoTareaᵗ:8 · Prioridadᵗ:9 · Repeticionᵗ:10 · RolRaciᵗ:12 · Tareaᵗ:14 · EventoProyectoᵗ:31 · PersonaEquipoᵗ:41 · Comunicacionᵗ:47 · Gestionᵗ:56 · ESTADOS_TAREA:65 · PRIORIDADES:71 · REPETICIONES:76 · ROLES_RACI:82 · FASES_TAREA:90 · gestionVacia:92 · fechaRazonable:95 · normalizarGestion:106 · codigoSiguiente:141 · nuevaTarea:146 · conEstado:154 · conAvance:159 · guardarTarea:166 · eliminarTarea:173 · eliminarPersona:177 · asignarRol:182 · abierta:188 · atrasada:189 · ocurrencias:192 · FaseRaciᵗ:208 · fasesRaci:211 · errorRaci:220 · agregarPlantilla:251
+
+### `src/engine/gestionDemo.ts` · 45 líneas
+Datos de demostración de la gestión del proyecto: equipo, tareas con un atraso y un bloqueo, reuniones, matriz RACI y comunicaciones.
+demostracionGestion:15
+
 ### `src/engine/index.ts` · 189 líneas
 Punto de entrada del motor: calcula todos los entregables a partir del Proyecto.
 calcularFlete:12 · piesSubpresupuestos:73 · mismoCalculo:111 · recalcular:120 · calcularTodo:125
 
-### `src/engine/informe.ts` · 420 líneas
+### `src/engine/informe.ts` · 446 líneas
 Informe semanal y mensual de obra: arma del periodo elegido el avance, la curva S, el valor ganado, el PPC, las restricciones,
-TipoInformeᵗ:13 · SECCIONES_INFORME:15 · NOMBRE_SECCION:31 · plantillaInicial:34 · Periodoᵗ:47 · periodoDe:64 · periodosConAvance:78 · controlAlCierre:94 · FilaAvanceInformeᵗ:98 · DatosInformeᵗ:110 · datosInforme:139 · OpcionesInformeᵗ:224 · documentoInforme:230 · MARCADORES_INFORME:372 · variablesInforme:382
+TipoInformeᵗ:15 · SECCIONES_INFORME:17 · NOMBRE_SECCION:34 · plantillaInicial:37 · Periodoᵗ:50 · periodoDe:67 · periodosConAvance:81 · controlAlCierre:97 · FilaAvanceInformeᵗ:101 · DatosInformeᵗ:113 · datosInforme:156 · OpcionesInformeᵗ:242 · documentoInforme:248 · MARCADORES_INFORME:398 · variablesInforme:408
 
-### `src/engine/integracion.ts` · 187 líneas
+### `src/engine/integracion.ts` · 195 líneas
 Integración de apartados: un dato se registra una vez y los demás módulos lo leen. Metrado vigente (con los cambios
-metradosVigentes:14 · montoDeCambio:26 · RequerimientoMaterialᵗ:35 · requerimientoMateriales:47 · RestriccionAutoᵗ:81 · restriccionesAutomaticas:88 · todasLasRestricciones:120 · metradoLiberado:130 · contingenciaRiesgo:145 · Pendienteᵗ:154 · centroPendientes:164
+metradosVigentes:15 · montoDeCambio:27 · RequerimientoMaterialᵗ:36 · requerimientoMateriales:48 · RestriccionAutoᵗ:82 · restriccionesAutomaticas:89 · todasLasRestricciones:121 · metradoLiberado:131 · contingenciaRiesgo:146 · Pendienteᵗ:155 · centroPendientes:165
 
 ### `src/engine/integridad.ts` · 192 líneas
 Integridad de los datos del proyecto: referencias rotas, identificadores repetidos y números no válidos.
@@ -113,9 +125,9 @@ demostracionValor:6
 Adicionales, deductivos, ampliaciones y matriz de riesgos.
 ResumenCambiosᵗ:10 · resumirCambios:29 · nivelRiesgo:55 · claseRiesgo:56
 
-### `src/engine/control/demo.ts` · 303 líneas
+### `src/engine/control/demo.ts` · 305 líneas
 Datos de demostración (controlDemostracion) para todas las funciones de control.
-controlDemostracion:18
+controlDemostracion:19
 
 ### `src/engine/control/evm.ts` · 191 líneas
 Valor ganado (PMBOK) y Earned Schedule: PV, EV, AC, SPI, CPI, EAC, ES, SPI(t), IEAC(t).
@@ -137,13 +149,17 @@ crearLineaBase:10
 Last Planner System: plan maestro, fases, lookahead, restricciones, plan semanal, PPC.
 FilaLookaheadᵗ:11 · lookahead:26 · compromisosSugeridos:62 · PpcSemanaᵗ:79 · calcularPpc:88 · ItemParetoᵗ:102 · pareto:109 · causasNoCumplimiento:121 · resumenRestricciones:127 · programarFase:139 · hitosDesdeCronograma:156
 
-### `src/engine/control/modelo.ts` · 452 líneas
+### `src/engine/control/modelo.ts` · 457 líneas
 Modelo de datos de Proyecto.control (línea base, cortes, cambios, riesgos, cuaderno, Last Planner, Lean, Six Sigma y v2.5), controlVacio y normalizarControl.
-PartidaBaseᵗ:12 · LineaBaseᵗ:27 · Corteᵗ:42 · TipoCambioᵗ:51 · EstadoCambioᵗ:52 · Cambioᵗ:53 · RespuestaRiesgoᵗ:66 · Riesgoᵗ:67 · TipoRegistroᵗ:80 · RegistroObraᵗ:81 · Hitoᵗ:99 · CompromisoFaseᵗ:109 · TIPOS_RESTRICCION:119 · Restriccionᵗ:120 · CAUSAS_NO_CUMPLIMIENTO:131 · Compromisoᵗ:146 · SemanaLpsᵗ:158 · Frenteᵗ:166 · Medicionᵗ:177 · GrupoTrabajoᵗ:188 · CATEGORIAS_CARTA:189 · CartaBalanceᵗ:205 · TIPOS_PERDIDA:216 · Perdidaᵗ:217 · ItemInspeccionᵗ:228 · Inspeccionᵗ:233 · PLANTILLAS_INSPECCION:243 · CATEGORIAS_6M:278 · Ishikawaᵗ:279 · FaseDmaicᵗ:286 · AccionDmaicᵗ:287 · ProyectoDmaicᵗ:294 · SerieCalidadᵗ:316 · Controlᵗ:326 · SeccionInformeᵗ:362 · PlantillaInformeᵗ:365 · Adjuntoᵗ:374 · controlVacio:388 · normalizarControl:419
+PartidaBaseᵗ:13 · LineaBaseᵗ:28 · Corteᵗ:43 · TipoCambioᵗ:52 · EstadoCambioᵗ:53 · Cambioᵗ:54 · RespuestaRiesgoᵗ:67 · Riesgoᵗ:68 · TipoRegistroᵗ:81 · RegistroObraᵗ:82 · Hitoᵗ:100 · CompromisoFaseᵗ:110 · TIPOS_RESTRICCION:120 · Restriccionᵗ:121 · CAUSAS_NO_CUMPLIMIENTO:132 · Compromisoᵗ:147 · SemanaLpsᵗ:159 · Frenteᵗ:167 · Medicionᵗ:178 · GrupoTrabajoᵗ:189 · CATEGORIAS_CARTA:190 · CartaBalanceᵗ:206 · TIPOS_PERDIDA:217 · Perdidaᵗ:218 · ItemInspeccionᵗ:229 · Inspeccionᵗ:234 · PLANTILLAS_INSPECCION:244 · CATEGORIAS_6M:279 · Ishikawaᵗ:280 · FaseDmaicᵗ:287 · AccionDmaicᵗ:288 · ProyectoDmaicᵗ:295 · SerieCalidadᵗ:317 · Controlᵗ:327 · SeccionInformeᵗ:365 · PlantillaInformeᵗ:368 · Adjuntoᵗ:377 · controlVacio:391 · normalizarControl:423
 
 ### `src/engine/control/recursos.ts` · 63 líneas
 Histograma semanal de horas-hombre y horas-máquina, plan vs. real.
 SemanaRecursosᵗ:10 · recursosSemanales:20
+
+### `src/engine/control/registroCambios.ts` · 78 líneas
+Nombre de cada cambio del control de obra para la bitácora: qué apartado cambió y si fue registro nuevo, edición o eliminación.
+describirCambioControl:64
 
 ### `src/engine/control/sigma.ts` · 136 líneas
 Six Sigma: cartas I-MR, capacidad de proceso, Pareto, Ishikawa, DMAIC.
@@ -163,9 +179,9 @@ Valorizacionᵗ:11 · coeficienteK:34 · calcularValorizaciones:52
 Comparación de dos presupuestos en Excel (totales, partidas e insumos): la usan Versiones y el comando «comparar».
 tablasComparacion:5
 
-### `src/export/control.ts` · 320 líneas
+### `src/export/control.ts` · 322 líneas
 Informe de control de obra: las mismas tablas se ven en pantalla y se exportan a Excel (una hoja por tabla).
-tablaTablero:33 · tablaEvm:90 · tablaAvancePartidas:109 · tablaValorizaciones:125 · tablaCambios:143 · tablaRiesgos:150 · tablaRegistros:157 · tablaRecursos:163 · tablaRestricciones:168 · tablaPlanSemanal:175 · tablaPpc:184 · tablaRendimientos:193 · tablaCartas:198 · tablaPerdidas:206 · tablaInspecciones:214 · tablaCalidad:219 · tablaDmaic:227 · tablaCartaBalanceDetalle:233 · tablasControl:238 · generarXlsxControl:264 · generarXlsxTablas:269
+tablaTablero:34 · tablaEvm:91 · tablaAvancePartidas:110 · tablaValorizaciones:126 · tablaCambios:144 · tablaRiesgos:151 · tablaRegistros:158 · tablaRecursos:164 · tablaRestricciones:169 · tablaPlanSemanal:176 · tablaPpc:185 · tablaRendimientos:194 · tablaCartas:199 · tablaPerdidas:207 · tablaInspecciones:215 · tablaCalidad:220 · tablaDmaic:228 · tablaCartaBalanceDetalle:234 · tablasControl:239 · generarXlsxControl:266 · generarXlsxTablas:271
 
 ### `src/export/docx.ts` · 437 líneas
 Exportación a Word (.docx) de los documentos de texto: memoria, EETT, carta, matriz y reporte.
@@ -174,6 +190,10 @@ OpcionesWordᵗ:385 · documentoWord:389 · generarDocx:432
 ### `src/export/gerencial.ts` · 175 líneas
 Reportes gerenciales: informe ejecutivo en PDF (con gráficos) y reporte gerencial en Excel.
 tablaResumenEjecutivo:17 · tablaCostoPorTitulo:49 · tablaComposicion:56 · tablaAbcPartidas:75 · tablaAbcInsumos:76 · tablaCurva:78 · tablaConfiabilidad:88 · tablasGerenciales:99 · generarXlsxGerencial:114 · definicionPdfEjecutivo:162
+
+### `src/export/gestion.ts` · 74 líneas
+Salidas de la gestión del proyecto: hojas de Excel (tareas, revisión del plan, hitos, RACI, comunicaciones) y calendario .ics
+tablasGestion:16 · generarIcs:59
 
 ### `src/export/informeObra.ts` · 69 líneas
 Informe semanal y mensual de obra en Word y PDF (con los logos que elija el constructor) y llenado de plantillas de Word propias.
@@ -405,21 +425,25 @@ PuntoBancoᵗ:9 · leerBanco:20 · guardarBanco:33 · alCambiarBanco:43 · lista
 ### `src/ui/componentes.tsx` · 445 líneas
 parsearNumero:7 · EntradaNumero:33 · EntradaTexto:104 · AreaTexto:136 · Campo:157 · Pestanas:167 · Insignia:179 · Modal:183 · UMBRAL_VIRTUAL:208 · useFilasVirtuales:215 · Espaciador:258 · Columnaᵗ:269 · TablaEditable:301 · IconoCerrar:423 · IconoQuitar:426 · IconoMas:429 · IconoArriba:432 · IconoAbajo:435 · Marca:438
 
-### `src/ui/control.ts` · 37 líneas
+### `src/ui/control.ts` · 41 líneas
 Ayudas comunes de los módulos de control de ejecución.
-useControl:8 · opcionesPartidas:18 · opcionesFrentes:22 · opciones:26 · pct:28 · ind:29 · fc:30 · fechaCortaDM:31 · estadoIndice:33 · MIME_XLSX:36
+useControl:12 · opcionesPartidas:22 · opcionesFrentes:26 · opciones:30 · pct:32 · ind:33 · fc:34 · fechaCortaDM:35 · estadoIndice:37 · MIME_XLSX:40
 
 ### `src/ui/escritorio.ts` · 70 líneas
 Puente con la app de escritorio (Electron, carpeta electron/). En el navegador no existe y nada cambia.
 ComandoEscritorioᵗ:5 · InfoPestanaᵗ:16 · ArchivosEscritorioᵗ:36 · escritorio:44 · parametrosInicio:48 · ApiPaginaᵗ:60 · publicarApiPagina:67
 
-### `src/ui/estado.ts` · 253 líneas
+### `src/ui/estado.ts` · 243 líneas
 Estado del proyecto abierto: edición inmutable (immer), deshacer/rehacer y autoguardado en el almacén local.
-Actualizarᵗ:18 · useProyecto:20 · Dialogoᵗ:139 · Contextoᵗ:141 · ModuloIdᵗ:162 · descargar:191 · elegirArchivos:203 · elegirArchivo:214 · leerLogo:225
+Actualizarᵗ:11 · useProyecto:13 · Dialogoᵗ:128 · Contextoᵗ:130 · ModuloIdᵗ:151 · descargar:181 · elegirArchivos:193 · elegirArchivo:204 · leerLogo:215
 
 ### `src/ui/graficos.tsx` · 467 líneas
 Gráficos SVG livianos para los módulos de control (sin librerías externas).
 COLOR:5 · Serieᵗ:17 · GraficoLineas:27 · GraficoBarras:82 · GraficoPareto:134 · GraficoControl:167 · GraficoHistograma:221 · BarraApilada:255 · MatrizRiesgos:283 · DiagramaIshikawa:310 · Indicador:362 · GraficoProbabilidad:373 · GraficoFiebre:423
+
+### `src/ui/historia.ts` · 41 líneas
+Historial de edición del proyecto abierto (deshacer y rehacer), sin React: cada paso devuelve una historia nueva.
+Historiaᵗ:6 · Etiquetaᵗ:14 · historiaNueva:18 · editar:24 · sustituir:30 · deshacer:32 · rehacer:37
 
 ### `src/ui/iconos.tsx` · 49 líneas
 Iconos de la barra de herramientas (trazo propio, 20 × 20).
@@ -483,6 +507,34 @@ ModExportar:9
 ### `src/ui/modulos/GastosGenerales.tsx` · 103 líneas
 ModGG:7
 
+### `src/ui/modulos/Gestion.tsx` · 92 líneas
+Gestión del proyecto: tablero de tareas y partidas, calendario, cronograma de tareas, revisión del plan y responsables (RACI y comunicaciones).
+ModGestion:22
+
+### `src/ui/modulos/GestionCalendario.tsx` · 102 líneas
+Gestión del proyecto › Calendario: mes con todo lo que tiene fecha (tareas, hitos, reuniones, feriados, cortes, consultas, materiales) y exportación .ics.
+GestionCalendario:23
+
+### `src/ui/modulos/GestionCronograma.tsx` · 96 líneas
+Gestión del proyecto › Cronograma de tareas: Gantt por fase con avance, predecesoras, fecha de análisis y fin proyectado.
+GestionCronograma:16
+
+### `src/ui/modulos/GestionDialogos.tsx` · 111 líneas
+Diálogos de la gestión del proyecto: tarea (datos, fechas, predecesoras) y evento del calendario (con repetición).
+nombresResponsables:15 · Pie:19 · DialogoTarea:31 · DialogoEvento:78
+
+### `src/ui/modulos/GestionResponsables.tsx` · 71 líneas
+Gestión del proyecto › Responsables: equipo, matriz RACI por fase (con su regla de un solo aprobador) y plan de comunicaciones.
+GestionResponsables:8
+
+### `src/ui/modulos/GestionRevision.tsx` · 95 líneas
+Gestión del proyecto › Revisión del plan: acciones urgentes, hallazgos, hitos con su margen, avance por fase y carga por responsable.
+Barra:11 · GestionRevision:20
+
+### `src/ui/modulos/GestionTablero.tsx` · 102 líneas
+Gestión del proyecto › Tablero: tareas y partidas por estado, con filtros; las tareas se arrastran, las partidas abren su ficha.
+Filtro:14 · GestionTablero:25 · Tarjeta:74
+
 ### `src/ui/modulos/Informes.tsx` · 247 líneas
 Informes de obra: informe semanal o mensual del periodo elegido (PDF y Word), constructor de reportes con plantillas
 ModInformes:17 · Informe:34 · Adjuntos:188
@@ -516,8 +568,9 @@ ModPresupuesto:21 · PieResumen:134 · DetalleTitulo:160 · DetallePartida:185 �
 Presupuesto avanzado (2.9): subpresupuestos con su pie, subpartidas (análisis reutilizables dentro de otros APU) y piezas
 filasDeSubpresupuesto:10 · SelectorSubpresupuesto:24 · CampoSubpresupuesto:37 · PiesSubpresupuestos:50 · partidaDeSubpartida:69 · SeccionSubpartidas:72 · guardarComoSubpartida:108 · GestionPresupuesto:124
 
-### `src/ui/modulos/Programa.tsx` · 164 líneas
-Gantt:9 · ModPrograma:70
+### `src/ui/modulos/Programa.tsx` · 189 líneas
+Cronograma de ejecución: Gantt con ruta crítica, dependencias y avance real a la fecha de corte, y tabla de actividades editable.
+Gantt:16 · ModPrograma:82
 
 ### `src/ui/modulos/Proyecto.tsx` · 398 líneas
 Configuración general del proyecto: datos que se copian solos a carátulas, encabezados, pies y formatos.
@@ -553,9 +606,9 @@ ModValor:28 · Metas:65 · opcionesAmbito:156 · Alternativas:160 · Matriz:299
 Versiones del presupuesto (oferta, negociado, contractual…): guardar, restaurar, comparar lado a lado por partida, insumo y
 ModVersiones:17
 
-### `src/ui/modulos/registro.ts` · 71 líneas
+### `src/ui/modulos/registro.ts` · 73 líneas
 Registro único de módulos. Para agregar uno:
-ItemNavᵗ:37 · NAV:40 · MODULOS:42
+ItemNavᵗ:38 · NAV:41 · MODULOS:43
 
 ## Línea de comandos — `cli/`
 
@@ -584,7 +637,7 @@ Puente de la barra de pestañas (pestanas.html) con la ventana.
 
 ## Herramientas — `scripts/`
 
-### `scripts/e2e.ts` · 214 líneas
+### `scripts/e2e.ts` · 279 líneas
 Pruebas de extremo a extremo con Playwright sobre dist/index.html (las corre `npm run verificar`).
 
 ### `scripts/extension.mjs` · 44 líneas
@@ -598,6 +651,9 @@ Prueba en el navegador UN solo módulo (o varios) sin recorrer todo el programa.
 
 ## Pruebas — `tests/`
 
+### `tests/arreglos311.test.ts` · 68 líneas
+Versión 3.1.1: la edición se aplica en el momento y los cambios del control de obra tienen nombre en la bitácora.
+
 ### `tests/banco.test.ts` · 144 líneas
 Versión 2.8 (etapa 2 del plan 3.0): banco de datos, sus formatos de intercambio, la fusión y el uso desde el proyecto.
 
@@ -608,6 +664,9 @@ Versión 3.0 (etapa 7 del plan): migración de proyectos 2.x, carga con 2 000 pa
 Versión 2.7 (etapa 1 del plan 3.0): esquema y migraciones, estructura del archivo, bitácora, cronograma incremental y registro de exportadores.
 
 ### `tests/control.test.ts` · 191 líneas
+
+### `tests/gestion.test.ts` · 235 líneas
+Versión 3.1: gestión del proyecto (tareas, proyección, revisión del plan, calendario, RACI, .ics e integración).
 
 ### `tests/informes.test.ts` · 146 líneas
 Versión 2.11 (etapa 5 del plan 3.0): informes de obra, constructor de reportes, plantillas de Word propias,
