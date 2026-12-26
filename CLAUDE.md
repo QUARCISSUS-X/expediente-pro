@@ -44,7 +44,7 @@ archivos grandes completos:
 | **Integridad de datos** (referencias rotas, repetidos, números no válidos) | `engine/integridad.ts` (`recorrer`) | `ui/modulos/Validacion.tsx` (sección Integridad) | Hoja Consistencia del reporte gerencial | `"integridad de datos"` |
 | Extensión de navegador (Firefox, Chrome/Edge) | — | misma interfaz; `extension/` (manifiesto base, fondo, íconos) y `scripts/extension.mjs` | — | `web-ext lint --source-dir dist-ext-firefox` |
 | **Banco de datos** (insumos, precios, análisis, cuadrillas, plantillas, proveedores; fusión e intercambio) | `engine/banco.ts` | `ui/modulos/Banco.tsx`, `ui/BancoDialogos.tsx` (fusión, actualizar precios, agregar del banco), almacén `ui/bancoAlmacen.ts`; formatos `io/banco.ts` (.epdb, Excel, CSV, listas externas); consola `cli/banco.ts` | — | `banco.test.ts` |
-| Versiones del proyecto, papelera y bitácora | `engine/bitacora.ts` | `ui/almacen.ts` (IndexedDB, copias, papelera, aviso entre pestañas), `ui/Copias.tsx`, `ui/modulos/Proyectos.tsx` | — | `cimientos.test.ts` |
+| Versiones del proyecto, papelera, bitácora y deshacer | `engine/bitacora.ts`, `engine/control/registroCambios.ts` (nombre de los cambios del control) | `ui/historia.ts` (editar, deshacer, rehacer), `ui/almacen.ts` (IndexedDB, copias, papelera, aviso entre pestañas), `ui/Copias.tsx`, `ui/modulos/Proyectos.tsx` | — | `cimientos.test.ts` |
 | Archivo de proyecto: esquema, migraciones y revisión al importar | `io/migrar.ts`, `io/migraciones/NN-*.ts`, `io/estructura.ts` | aviso de solo lectura en `ui/App.tsx` | — | `"esquema versionado"`, `"estructura del archivo"` |
 
 Piezas comunes (solo si la mejora las necesita):
@@ -71,6 +71,7 @@ Piezas comunes (solo si la mejora las necesita):
 2. Si guarda datos: campo nuevo en `Control` (`control/modelo.ts`), valor vacío en `controlVacio` y normalización en `normalizarControl`.
    Un campo nuevo del `Proyecto` (fuera de `control`) que cambie su forma lleva una migración numerada en `src/io/migraciones/` y sube `ESQUEMA_ACTUAL`.
    Las ediciones que el usuario querrá ver en la bitácora llevan etiqueta: `ctx.actualizar(cambio, 'Metrado de 02.03')`.
+   Las de `useControl().mut` se nombran solas: un apartado nuevo de `Control` se agrega a `NOMBRES` en `engine/control/registroCambios.ts`.
 3. Pantalla en `src/ui/modulos/<Funcion>.tsx`; registrarla en `electron/modulos.json` (con atajo único), `ModuloId` (`estado.ts`) y `ui/modulos/registro.ts`.
 4. Hoja(s) en `export/metodologias.ts` (o un archivo nuevo) e incluirlas en `tablasControl`; indicador en `control/tablero.ts` si es clave.
 5. Datos coherentes en `control/demo.ts`.
@@ -92,7 +93,7 @@ Piezas comunes (solo si la mejora las necesita):
     npx tsc --noEmit -p .                              # tipos (rápido)
     npx vitest run tests/metodologias.test.ts -t "kanban"   # solo la función tocada
     npm run build && npm run probar:modulo -- "Kanban de materiales"   # navegador: un módulo, capturas en capturas/
-Al terminar, una sola vez: `npm test`, `npm run e2e` (pruebas de extremo a extremo de `scripts/e2e.ts`) y `npm run probar:modulo -- --todos`.
+Al terminar, una sola vez: `npm test`, `npm run e2e` (pruebas de extremo a extremo de `scripts/e2e.ts`; `npm run e2e -- texto` corre solo las que lo tienen en el nombre) y `npm run probar:modulo -- --todos`.
 Playwright es dependencia de desarrollo; usa su Chromium si está instalado y, si no, Edge o Chrome del equipo.
 Antes de entregar: `npm run verificar` (tipos + pruebas + web + CLI + mapa + e2e).
 Escritorio: `xvfb-run -a` con Electron. Instalador de Windows: lo compila GitHub Actions (`.github/workflows/release-windows.yml`)

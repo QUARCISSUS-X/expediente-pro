@@ -182,7 +182,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   grid-area: rotulo;
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr);
-  border-top: 2px solid var(--grafito);
+  border-top: 2px solid var(--texto);
   background: var(--hoja);
   font-size: 12px;
 }
@@ -296,7 +296,7 @@ table.tabla { border-collapse: separate; border-spacing: 0; width: 100%; font-si
 .tabla td.num input { text-align: right; }
 .tabla tr.titulo td { background: var(--fila-titulo); font-weight: 640; }
 .tabla tr.titulo-2 td { background: var(--fila-titulo-2); font-weight: 600; }
-.tabla tr.total td { font-weight: 650; border-top: 1px solid var(--grafito); }
+.tabla tr.total td { font-weight: 650; border-top: 1px solid var(--texto); }
 .tabla tr.seleccionada td { background: var(--patina-tinte) !important; }
 .tabla tr.clic { cursor: pointer; }
 .tabla tr.clic:hover td { background: var(--fila-hover); }
@@ -426,7 +426,7 @@ table.tabla { border-collapse: separate; border-spacing: 0; width: 100%; font-si
   border: 1px solid transparent;
   border-radius: 3px;
   background: transparent;
-  color: var(--grafito-2);
+  color: var(--texto);
   cursor: pointer;
   font-size: 11.5px;
   line-height: 1.1;

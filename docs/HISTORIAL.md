@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## Versión 3.1.1 – arreglos
+- **Avisos con el conteo correcto:** «Generar tarjetas» del Kanban podía decir que no había tarjetas nuevas aunque sí las agregaba. La causa estaba en la función común de edición, así que también quedan corregidos los puntos de inspección sugeridos, la importación de precios, los errores al aplicar una alternativa de valor y las acciones de la cinta (duplicar, cambiar de nivel).
+- **Bitácora del control de obra:** los cambios de cortes, restricciones, plan semanal, calidad, kanban, tareas y demás apartados quedan anotados con su nombre («Restricciones: registro nuevo»). También aplicar o deshacer una alternativa de valor y cargar o borrar los datos de control.
+- **Tema oscuro:** se leen los textos de la barra de herramientas, y se ven las líneas del diagrama de causa y efecto, la barra de avance real del Gantt y los bordes de los totales.
+- **Publicación:** GitHub corre también las pruebas de extremo a extremo antes de armar el instalador; si una falla, no se publica y deja las capturas.
+- Código: `src/ui/historia.ts` (historial de edición sin React), `src/engine/control/registroCambios.ts`. `npm run e2e -- kanban` corre solo las pruebas con ese texto. Pruebas en `tests/arreglos311.test.ts`.
+
 ## Versión 3.1 – gestión del proyecto
 Lleva al programa, con reglas fijas y sin IA, lo que muestra un reel sobre gestión de proyectos con Claude (@mecinhome, 20/11/2026): tablero, calendario, cronograma, revisión del plan y responsables en un solo lugar.
 - **Módulo Gestión del proyecto** (grupo Control de obra, Ctrl+Shift+G en la app): las tareas que no son partidas (permisos, compras, contratos, cierre) junto con las partidas del cronograma. El avance de las partidas sale de los cortes, sus fechas de la línea base, su responsable del frente y su bloqueo de las restricciones vencidas; no se registran de nuevo.

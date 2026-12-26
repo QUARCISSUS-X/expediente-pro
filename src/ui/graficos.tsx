@@ -320,7 +320,7 @@ export function DiagramaIshikawa({ problema, causas }: { problema: string; causa
     const lineas = (causas[cat] || '').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 5);
     return (
       <g key={cat}>
-        <line x1={xIni} y1={yIni} x2={xFin} y2={ejeY} stroke="var(--grafito)" strokeWidth="1.6" />
+        <line x1={xIni} y1={yIni} x2={xFin} y2={ejeY} stroke="var(--texto)" strokeWidth="1.6" />
         <text x={xIni} y={sup ? yIni - 10 : yIni + 20} fontSize="14" fontWeight="650" fill="var(--patina)">{cat}</text>
         {lineas.map((t, k) => {
           const f = (k + 1) / (lineas.length + 1);
@@ -345,8 +345,8 @@ export function DiagramaIshikawa({ problema, causas }: { problema: string; causa
   return (
     <div className="grafico">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Diagrama de Ishikawa: ${problema}`}>
-        <line x1={x0} y1={ejeY} x2={x1} y2={ejeY} stroke="var(--grafito)" strokeWidth="2.6" />
-        <polygon points={`${x1},${ejeY - 8} ${x1 + 14},${ejeY} ${x1},${ejeY + 8}`} fill="var(--grafito)" />
+        <line x1={x0} y1={ejeY} x2={x1} y2={ejeY} stroke="var(--texto)" strokeWidth="2.6" />
+        <polygon points={`${x1},${ejeY - 8} ${x1 + 14},${ejeY} ${x1},${ejeY + 8}`} fill="var(--texto)" />
         <rect x={x1 + 18} y={ejeY - 60} width={cabeza - 22} height={120} rx="6" fill="var(--sello-tinte)" stroke="var(--sello)" />
         {renglones.slice(0, 5).map((t, i) => (
           <text key={i} x={x1 + 18 + (cabeza - 22) / 2} y={ejeY - (Math.min(5, renglones.length) - 1) * 9 + i * 18 + 4} textAnchor="middle" fontSize="13.5" fontWeight="650" fill="var(--sello)">{t}</text>

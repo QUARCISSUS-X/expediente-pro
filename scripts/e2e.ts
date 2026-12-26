@@ -1,6 +1,7 @@
 // Pruebas de extremo a extremo con Playwright sobre dist/index.html (las corre `npm run verificar`).
 // Usa el Chromium de Playwright si está instalado; si no, Edge o Chrome del equipo. Sale con código 1 si algo falla.
-//   npm run build && npm run e2e
+//   npm run build && npm run e2e            (todas)
+//   npm run e2e -- kanban                   (solo las que tienen ese texto en el nombre)
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
@@ -137,6 +138,47 @@ prueba('gestión del proyecto: crear una tarea, moverla de estado y verla en el 
   exigir(ics.suggestedFilename().endsWith('.ics'), ics.suggestedFilename());
 });
 
+prueba('kanban: el aviso cuenta las tarjetas creadas y el cambio queda en la bitácora', async (pg) => {
+  await ir(pg, 'Kanban de materiales');
+  const generar = pg.getByRole('button', { name: 'Generar tarjetas' }).first();
+  // justo después de otra edición es cuando el aviso podía salir con el conteo en cero
+  for (let i = 0; i < 3; i++) {
+    await generar.click();
+    const aviso = await pg.locator('.toast').last().innerText();
+    exigir(/^[1-9]\d* tarjetas agregadas/.test(aviso), `vuelta ${i + 1}: «${aviso}»`);
+    await pg.keyboard.press('Control+z');
+    await pg.waitForTimeout(200);
+  }
+  await generar.click();
+  await pg.locator('.barra').getByRole('button', { name: 'Versiones', exact: true }).click();
+  await pg.locator('table[aria-label="Bitácora de cambios"] tr', { hasText: 'Kanban de materiales: registro nuevo' }).first().waitFor({ timeout: 3000 });
+  await pg.keyboard.press('Escape');
+});
+
+prueba('tema oscuro: los textos de la barra de herramientas se leen (contraste 4.5 o más)', async (pg) => {
+  await ir(pg, 'Presupuesto, APU y metrados');
+  for (const tema of ['oscuro', 'claro']) {
+    await pg.evaluate((t) => document.documentElement.setAttribute('data-tema', t), tema);
+    await pg.waitForTimeout(300);
+    // como texto: el compilador de las pruebas agrega ayudas que la página no conoce
+    const peor = await pg.evaluate<number>(`(() => {
+      const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+      const canal = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+      const lum = (c) => 0.2126 * canal(c[0]) + 0.7152 * canal(c[1]) + 0.0722 * canal(c[2]);
+      const fondo = (e) => {
+        for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] === 1) return c; }
+        return [255, 255, 255];
+      };
+      return Math.min(...[...document.querySelectorAll('.cinta-boton:not(:disabled)')].map((b) => {
+        const [x, y] = [lum(rgb(getComputedStyle(b).color)), lum(fondo(b))].sort((m, n) => n - m);
+        return (x + 0.05) / (y + 0.05);
+      }));
+    })()`);
+    exigir(peor >= 4.5 && isFinite(peor), `tema ${tema}: contraste ${peor.toFixed(2)}`);
+  }
+  await pg.evaluate(() => document.documentElement.removeAttribute('data-tema'));
+});
+
 prueba('exportar el ZIP no congela la pantalla', async (pg) => {
   await ir(pg, 'Exportar');
   // latido cada 50 ms: mide el mayor tiempo que la página quedó sin responder
@@ -216,7 +258,10 @@ prueba('un presupuesto de 2 000 partidas dibuja solo las filas visibles', async 
   await pg.goto('file:///' + html.replaceAll('\\', '/'));
   await pg.locator('.app').waitFor({ timeout: 30_000 });
   let fallas = 0;
-  for (const [nombre, f] of pruebas) {
+  const filtro = (process.argv[2] ?? '').toLowerCase();
+  const elegidas = pruebas.filter(([nombre]) => nombre.toLowerCase().includes(filtro));
+  if (!elegidas.length) throw new Error(`Ninguna prueba contiene «${filtro}»`);
+  for (const [nombre, f] of elegidas) {
     try {
       await f(pg);
       console.log(`✓ ${nombre}`);
@@ -229,5 +274,5 @@ prueba('un presupuesto de 2 000 partidas dibuja solo las filas visibles', async 
   await b.close();
   if (errores.length) console.log(`\nErrores en la página:\n${errores.join('\n')}`);
   if (fallas || errores.length) process.exit(1);
-  console.log(`\n${pruebas.length} pruebas de extremo a extremo sin fallas.`);
+  console.log(`\n${elegidas.length} pruebas de extremo a extremo sin fallas.`);
 })().catch((e) => { console.error(e); process.exit(1); });

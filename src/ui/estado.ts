@@ -1,62 +1,51 @@
 // Estado del proyecto abierto: edición inmutable (immer), deshacer/rehacer y autoguardado en el almacén local.
-import { produce, type Draft } from 'immer';
+import type { Draft } from 'immer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { recalcular } from '../engine/index';
-import { anotarBitacora } from '../engine/bitacora';
 import type { Proyecto, Resultados } from '../engine/types';
 import { esSoloLectura } from '../io/migrar';
 import { alGuardarEnOtraPestana, avisarGuardado, guardarProyecto, recordarUltimo } from './almacen';
+import { deshacer as pasoAtras, editar, type Etiqueta, type Historia, historiaNueva, rehacer as pasoAdelante, sustituir } from './historia';
 
-interface Historia {
-  id: string;
-  actual: Proyecto;
-  pasado: Proyecto[];
-  futuro: Proyecto[];
-}
-
-/** Edita el proyecto abierto. Con `etiqueta` («Metrado de 02.03») el cambio queda en la bitácora. */
-export type Actualizar = (fn: (d: Draft<Proyecto>) => void, etiqueta?: string) => void;
+/** Edita el proyecto abierto. Con `etiqueta` («Metrado de 02.03») el cambio queda en la bitácora. `fn` corre una sola vez y antes de volver. */
+export type Actualizar = (fn: (d: Draft<Proyecto>) => void, etiqueta?: Etiqueta) => void;
 
 export function useProyecto(inicial: { id: string; proyecto: Proyecto }) {
-  const [h, setH] = useState<Historia>(() => ({ id: inicial.id, actual: inicial.proyecto, pasado: [], futuro: [] }));
+  const [h, setH] = useState<Historia>(() => historiaNueva(inicial.id, inicial.proyecto));
   const [guardadoLocal, setGuardadoLocal] = useState<'guardado' | 'pendiente' | 'error'>('guardado');
   const [version, setVersion] = useState(0); // cambia cuando se guarda (para refrescar el panel de proyectos)
   // un proyecto guardado por una versión más nueva del programa se abre solo para leer
   const soloLectura = esSoloLectura(h.actual);
   const [intentoBloqueado, setIntentoBloqueado] = useState(0);
 
-  const actualRef = useRef(h.actual);
-  actualRef.current = h.actual;
+  // La historia vigente vive en una referencia y cada paso se calcula en el momento. Si se calculara dentro de setH, React
+  // podría aplazarlo, y quien lee un dato que deja `fn` (cuántas filas creó, qué error hubo) lo leería antes de tiempo.
+  const historia = useRef(h);
+  const poner = useCallback((n: Historia) => {
+    historia.current = n;
+    setH(n);
+  }, []);
 
   const actualizar: Actualizar = useCallback((fn, etiqueta) => {
-    if (esSoloLectura(actualRef.current)) return setIntentoBloqueado((x) => x + 1);
-    setH((s) => {
-      let n = produce(s.actual, fn);
-      if (n === s.actual) return s;
-      if (etiqueta) n = produce(n, (d) => anotarBitacora(d, etiqueta));
-      return { ...s, actual: n, pasado: [...s.pasado.slice(-79), s.actual], futuro: [] };
-    });
-  }, []);
+    if (esSoloLectura(historia.current.actual)) return setIntentoBloqueado((x) => x + 1);
+    poner(editar(historia.current, fn, etiqueta));
+  }, [poner]);
 
   /** Reemplaza el contenido del proyecto abierto (queda en el historial). */
   const reemplazar = useCallback((p: Proyecto, etiqueta?: string) => {
-    setH((s) => ({ ...s, actual: etiqueta ? produce(p, (d) => anotarBitacora(d, etiqueta)) : p, pasado: [...s.pasado.slice(-79), s.actual], futuro: [] }));
-  }, []);
+    poner(sustituir(historia.current, p, etiqueta));
+  }, [poner]);
 
   /** Abre otro proyecto del almacén (historial nuevo). */
   const omitir = useRef(true); // no se vuelve a guardar un proyecto solo por abrirlo
   const abrir = useCallback((id: string, p: Proyecto) => {
     omitir.current = true;
-    setH({ id, actual: p, pasado: [], futuro: [] });
+    poner(historiaNueva(id, p));
     recordarUltimo(id);
-  }, []);
+  }, [poner]);
 
-  const deshacer = useCallback(() => {
-    setH((s) => (s.pasado.length ? { ...s, actual: s.pasado[s.pasado.length - 1], pasado: s.pasado.slice(0, -1), futuro: [s.actual, ...s.futuro] } : s));
-  }, []);
-  const rehacer = useCallback(() => {
-    setH((s) => (s.futuro.length ? { ...s, actual: s.futuro[0], pasado: [...s.pasado, s.actual], futuro: s.futuro.slice(1) } : s));
-  }, []);
+  const deshacer = useCallback(() => poner(pasoAtras(historia.current)), [poner]);
+  const rehacer = useCallback(() => poner(pasoAdelante(historia.current)), [poner]);
 
   // solo se recalcula lo que cambió (ver recalcular en engine/index.ts)
   const previo = useRef<Resultados | null>(null);

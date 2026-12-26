@@ -36,7 +36,7 @@ MetodoColchonᵗ:8 · ConfigCcpmᵗ:10 · configCcpmVacia:16 · normalizarConfig
 Núcleo de costos: metrados, APU, presupuesto, gastos generales, pie e insumos.
 CAMPOS_METRADO:10 · parcialMetrado:14 · metradosPorPartida:20 · tipoCambio:28 · mapaInsumos:36 · insumosSinTipoCambio:46 · ResolverSubpartidaᵗ:51 · calcularApu:55 · ordenarPartidas:127 · construirPresupuesto:131 · costoDirecto:162 · calcularGG:166 · calcularPie:181 · relacionInsumos:199
 
-### `src/engine/control.ts` · 17 líneas
+### `src/engine/control.ts` · 18 líneas
 Control de proyectos durante la ejecución. Cada fase vive en su archivo de src/engine/control/;
 
 ### `src/engine/documentos.ts` · 363 líneas
@@ -156,6 +156,10 @@ PartidaBaseᵗ:13 · LineaBaseᵗ:28 · Corteᵗ:43 · TipoCambioᵗ:52 · Estad
 ### `src/engine/control/recursos.ts` · 63 líneas
 Histograma semanal de horas-hombre y horas-máquina, plan vs. real.
 SemanaRecursosᵗ:10 · recursosSemanales:20
+
+### `src/engine/control/registroCambios.ts` · 78 líneas
+Nombre de cada cambio del control de obra para la bitácora: qué apartado cambió y si fue registro nuevo, edición o eliminación.
+describirCambioControl:64
 
 ### `src/engine/control/sigma.ts` · 136 líneas
 Six Sigma: cartas I-MR, capacidad de proceso, Pareto, Ishikawa, DMAIC.
@@ -421,21 +425,25 @@ PuntoBancoᵗ:9 · leerBanco:20 · guardarBanco:33 · alCambiarBanco:43 · lista
 ### `src/ui/componentes.tsx` · 445 líneas
 parsearNumero:7 · EntradaNumero:33 · EntradaTexto:104 · AreaTexto:136 · Campo:157 · Pestanas:167 · Insignia:179 · Modal:183 · UMBRAL_VIRTUAL:208 · useFilasVirtuales:215 · Espaciador:258 · Columnaᵗ:269 · TablaEditable:301 · IconoCerrar:423 · IconoQuitar:426 · IconoMas:429 · IconoArriba:432 · IconoAbajo:435 · Marca:438
 
-### `src/ui/control.ts` · 37 líneas
+### `src/ui/control.ts` · 41 líneas
 Ayudas comunes de los módulos de control de ejecución.
-useControl:8 · opcionesPartidas:18 · opcionesFrentes:22 · opciones:26 · pct:28 · ind:29 · fc:30 · fechaCortaDM:31 · estadoIndice:33 · MIME_XLSX:36
+useControl:12 · opcionesPartidas:22 · opcionesFrentes:26 · opciones:30 · pct:32 · ind:33 · fc:34 · fechaCortaDM:35 · estadoIndice:37 · MIME_XLSX:40
 
 ### `src/ui/escritorio.ts` · 70 líneas
 Puente con la app de escritorio (Electron, carpeta electron/). En el navegador no existe y nada cambia.
 ComandoEscritorioᵗ:5 · InfoPestanaᵗ:16 · ArchivosEscritorioᵗ:36 · escritorio:44 · parametrosInicio:48 · ApiPaginaᵗ:60 · publicarApiPagina:67
 
-### `src/ui/estado.ts` · 254 líneas
+### `src/ui/estado.ts` · 243 líneas
 Estado del proyecto abierto: edición inmutable (immer), deshacer/rehacer y autoguardado en el almacén local.
-Actualizarᵗ:18 · useProyecto:20 · Dialogoᵗ:139 · Contextoᵗ:141 · ModuloIdᵗ:162 · descargar:192 · elegirArchivos:204 · elegirArchivo:215 · leerLogo:226
+Actualizarᵗ:11 · useProyecto:13 · Dialogoᵗ:128 · Contextoᵗ:130 · ModuloIdᵗ:151 · descargar:181 · elegirArchivos:193 · elegirArchivo:204 · leerLogo:215
 
 ### `src/ui/graficos.tsx` · 467 líneas
 Gráficos SVG livianos para los módulos de control (sin librerías externas).
 COLOR:5 · Serieᵗ:17 · GraficoLineas:27 · GraficoBarras:82 · GraficoPareto:134 · GraficoControl:167 · GraficoHistograma:221 · BarraApilada:255 · MatrizRiesgos:283 · DiagramaIshikawa:310 · Indicador:362 · GraficoProbabilidad:373 · GraficoFiebre:423
+
+### `src/ui/historia.ts` · 41 líneas
+Historial de edición del proyecto abierto (deshacer y rehacer), sin React: cada paso devuelve una historia nueva.
+Historiaᵗ:6 · Etiquetaᵗ:14 · historiaNueva:18 · editar:24 · sustituir:30 · deshacer:32 · rehacer:37
 
 ### `src/ui/iconos.tsx` · 49 líneas
 Iconos de la barra de herramientas (trazo propio, 20 × 20).
@@ -629,7 +637,7 @@ Puente de la barra de pestañas (pestanas.html) con la ventana.
 
 ## Herramientas — `scripts/`
 
-### `scripts/e2e.ts` · 234 líneas
+### `scripts/e2e.ts` · 279 líneas
 Pruebas de extremo a extremo con Playwright sobre dist/index.html (las corre `npm run verificar`).
 
 ### `scripts/extension.mjs` · 44 líneas
@@ -642,6 +650,9 @@ Genera docs/MAPA.md: qué hace cada archivo y en qué línea está cada función
 Prueba en el navegador UN solo módulo (o varios) sin recorrer todo el programa.
 
 ## Pruebas — `tests/`
+
+### `tests/arreglos311.test.ts` · 68 líneas
+Versión 3.1.1: la edición se aplica en el momento y los cambios del control de obra tienen nombre en la bitácora.
 
 ### `tests/banco.test.ts` · 144 líneas
 Versión 2.8 (etapa 2 del plan 3.0): banco de datos, sus formatos de intercambio, la fusión y el uso desde el proyecto.

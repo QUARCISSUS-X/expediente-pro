@@ -54,7 +54,7 @@ function Gantt({ r, sel, alElegir, dependencias, zoom, soloCriticas, avance, cor
             <text x={58} y={y + 15} fontSize="11.5" fill="var(--texto)">{a.descripcion.length > 44 ? a.descripcion.slice(0, 42) + '…' : a.descripcion}</text>
             {a.holgura > 0 && <line x1={x(a.ef)} x2={x(a.lf)} y1={y + 11} y2={y + 11} stroke="var(--texto-3)" strokeDasharray="2 2" />}
             <rect x={x(a.es)} y={y + 5} width={Math.max(2, a.duracion * px)} height={12} rx={2} fill={a.critica ? 'var(--sello)' : 'var(--patina)'} />
-            {pctReal > 0 && <rect x={x(a.es)} y={y + 9} width={(Math.max(2, a.duracion * px) * pctReal) / 100} height={4} fill="var(--grafito)" stroke="var(--blanco)" strokeWidth={0.6} />}
+            {pctReal > 0 && <rect x={x(a.es)} y={y + 9} width={(Math.max(2, a.duracion * px) * pctReal) / 100} height={4} fill="var(--texto)" stroke="var(--blanco)" strokeWidth={0.6} />}
             <title>{`${a.codigo} ${a.descripcion}\n${a.duracion} días · ${fechaCorta(a.inicio)} a ${fechaCorta(a.fin)}\nHolgura ${a.holgura} d${a.critica ? ' · ruta crítica' : ''}${pctReal ? `\nAvance ${pctReal} %` : ''}`}</title>
           </g>
         );
@@ -135,7 +135,7 @@ export function ModPrograma({ ctx }: { ctx: Contexto }) {
               <span><i style={{ background: 'var(--patina)' }} />Actividad</span>
               <span><i style={{ background: 'var(--sello)' }} />Ruta crítica</span>
               <span><i style={{ borderTop: '1px dashed var(--texto-3)', height: 0 }} />Holgura</span>
-              {corte && <span><i style={{ background: 'var(--grafito)', height: 4 }} />Avance al {fechaCorta(corte)}</span>}
+              {corte && <span><i style={{ background: 'var(--texto)', height: 4 }} />Avance al {fechaCorta(corte)}</span>}
             </div>
             <span className="separador" />
             <select className="entrada" style={{ width: 130 }} value={zoom} onChange={(e) => setZoom(e.target.value as Zoom)} aria-label="Escala del Gantt">

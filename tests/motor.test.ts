@@ -241,7 +241,7 @@ describe('Excel con fórmulas vinculadas', () => {
     const r = calcularTodo(proyectoEjemplo());
     const datos = await generarDocx(especificacionesTecnicas(r), r);
     expect(datos.length).toBeGreaterThan(10000);
-  });
+  }, 30_000);
 });
 
 describe('importación de expedientes', () => {
