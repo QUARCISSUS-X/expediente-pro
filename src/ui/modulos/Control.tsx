@@ -9,6 +9,7 @@ import { nombreBase } from '../../export/paquete';
 import { generarXlsxControl, tablaAvancePartidas, tablaEvm, tablaRecursos, tablaValorizaciones } from '../../export/control';
 import { Campo, EntradaNumero, EntradaTexto, IconoMas, Pestanas, TablaEditable, type Columna } from '../componentes';
 import { estadoIndice, fc, fechaCortaDM, ind, MIME_XLSX, opciones, opcionesPartidas, pct, useControl } from '../control';
+import { costoDeCortes } from '../../engine/costos';
 import { montoDeCambio } from '../../engine/integracion';
 import { descargar, type Contexto } from '../estado';
 import { COLOR, GraficoBarras, GraficoLineas, Indicador, MatrizRiesgos } from '../graficos';
@@ -200,6 +201,7 @@ function Avance({ ctx }: { ctx: Contexto }) {
   const sel = cortes.find((k) => k.id === selId) ?? null;
   const anterior = sel ? ejecutadoHasta({ ...c, cortes: c.cortes.filter((k) => k.fecha < sel.fecha || (k.fecha === sel.fecha && k.id !== sel.id && cortes.indexOf(k) < cortes.indexOf(sel))) }, sel.fecha) : {};
   const m = r.proyecto.meta.moneda;
+  const costo = sel ? costoDeCortes(c).get(sel.id) : undefined;
   const nuevoCorte = () => {
     const ult = cortes[cortes.length - 1];
     const fecha = ult ? sumarDias(ult.fecha, 7) : hoyIso() < lb.inicio ? sumarDias(lb.inicio, 6) : hoyIso();
@@ -272,7 +274,7 @@ function Avance({ ctx }: { ctx: Contexto }) {
           <div className="rejilla" style={{ marginBottom: 12 }}>
             <Campo etiqueta="Nombre"><EntradaTexto valor={sel.nombre} alCambiar={(v) => editar((k) => { k.nombre = v; })} /></Campo>
             <Campo etiqueta="Fecha de corte"><EntradaTexto type="date" valor={sel.fecha} alCambiar={(v) => v && editar((k) => { k.fecha = v; })} /></Campo>
-            <Campo etiqueta={`Costo real del periodo (${m}, sin IGV)`} ayuda="Gasto real (AC) para el CPI; déjelo vacío si aún no lo tiene"><EntradaNumero valor={sel.costoReal} alCambiar={(v) => editar((k) => { k.costoReal = v; })} /></Campo>
+            <Campo etiqueta={`Costo real del periodo (${m}, sin IGV)`} ayuda={costo?.origen === 'gastos' ? `Sale de ${costo.documentos} gastos de Costos de obra; escriba un monto solo si quiere reemplazarlo` : costo?.origen === 'manual' && costo.documentos ? `Escrito a mano: no usa los ${costo.documentos} gastos registrados del periodo; bórrelo para usarlos` : 'Gasto real (AC) para el CPI; vacío, se toma de los gastos de Costos de obra'}><EntradaNumero valor={sel.costoReal} placeholder={costo?.origen === 'gastos' ? fmt(costo.monto ?? 0) : undefined} alCambiar={(v) => editar((k) => { k.costoReal = v; })} /></Campo>
             <Campo etiqueta="Nota"><EntradaTexto valor={sel.nota} alCambiar={(v) => editar((k) => { k.nota = v; })} /></Campo>
           </div>
           <div className="fila-flex" style={{ marginBottom: 8 }}>

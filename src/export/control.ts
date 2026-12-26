@@ -10,6 +10,7 @@ import { fechaAnalisis, riesgoActual, tablasMetodologias } from './metodologias'
 import { entradaSimulacion } from '../engine/riesgo';
 import type { Resultados } from '../engine/types';
 import { fechaCorta, fmt, num } from '../engine/util';
+import { tablasCostos } from './costos';
 import { tablasGestion } from './gestion';
 import type { Fila, Tabla } from './tablas';
 
@@ -256,6 +257,7 @@ export function tablasControl(r: Resultados, c: Control): { hoja: string; tabla:
     { hoja: 'Inspecciones', tabla: tablaInspecciones(r, c) },
     { hoja: 'Calidad Cp-Cpk', tabla: tablaCalidad(r, c) },
     { hoja: 'DMAIC', tabla: tablaDmaic(r, c) },
+    ...tablasCostos(r, c),
     ...tablasGestion(r, c, fechaAnalisis(c, hoyIso())),
     ...tablasMetodologias(r, c, fechaAnalisis(c, hoyIso())),
   ];

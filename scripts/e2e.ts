@@ -155,6 +155,37 @@ prueba('kanban: el aviso cuenta las tarjetas creadas y el cambio queda en la bit
   await pg.keyboard.press('Escape');
 });
 
+prueba('costos: un gasto con su orden descuenta del rubro y llena el costo real del corte', async (pg) => {
+  await ir(pg, 'Control y valor ganado');
+  const congelar = pg.getByRole('button', { name: /congelar/i }).first();
+  if (await congelar.count()) await congelar.click();
+  await pg.getByRole('tab', { name: /avance/i }).first().click();
+  await pg.getByRole('button', { name: 'Nuevo corte' }).click();
+  const fecha = await pg.getByRole('textbox', { name: 'Fecha de corte' }).inputValue();
+  await ir(pg, 'Costos de obra');
+  const escribir = async (campo: string, valor: string) => {
+    const x = pg.locator('.tabla tbody tr').first().getByLabel(campo, { exact: true });
+    await x.fill(valor);
+    await x.press('Tab');
+  };
+  await pg.getByRole('tab', { name: 'Órdenes' }).click();
+  await pg.getByRole('button', { name: 'Nueva orden' }).click();
+  await escribir('Número', 'OC-E2E');
+  await escribir('Partida o título', '01.01');
+  await escribir('Monto', '1000');
+  await pg.getByRole('tab', { name: 'Gastos' }).click();
+  await pg.getByRole('button', { name: 'Nuevo gasto' }).click();
+  await escribir('Fecha', fecha);
+  await pg.locator('.tabla tbody tr').first().getByLabel('Orden', { exact: true }).selectOption({ label: 'OC-E2E' });
+  await escribir('Monto', '400');
+  await pg.getByRole('tab', { name: /Resumen por rubro/ }).click();
+  const fila = await pg.locator('table[aria-label="Costos por rubro"] tr', { hasText: 'Materiales' }).innerText();
+  exigir(/1,000\.00/.test(fila) && /400\.00/.test(fila), fila);
+  await ir(pg, 'Control y valor ganado');
+  await pg.getByRole('tab', { name: /avance/i }).first().click();
+  exigir((await pg.getByLabel(/Costo real del periodo/).getAttribute('placeholder')) === '400.00', 'el corte no tomó el gasto');
+});
+
 prueba('tema oscuro: los textos de la barra de herramientas se leen (contraste 4.5 o más)', async (pg) => {
   await ir(pg, 'Presupuesto, APU y metrados');
   for (const tema of ['oscuro', 'claro']) {

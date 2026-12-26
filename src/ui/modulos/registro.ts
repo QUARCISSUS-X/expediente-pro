@@ -10,6 +10,7 @@ import { ModBanco } from './Banco';
 import { ModCalidad } from './Calidad';
 import { ModCcpm } from './Ccpm';
 import { ModControl } from './Control';
+import { ModCostos } from './Costos';
 import { ModCronogramas } from './Cronogramas';
 import { ModDocumentos } from './Documentos';
 import { ModEjecucion } from './Ejecucion';
@@ -57,6 +58,7 @@ export const MODULOS: Record<ModuloId, ComponentType<{ ctx: Contexto }>> = {
   programa: ModPrograma,
   cronogramas: ModCronogramas,
   control: ModControl,
+  costos: ModCostos,
   gestion: ModGestion,
   lps: ModLps,
   ejecucion: ModEjecucion,

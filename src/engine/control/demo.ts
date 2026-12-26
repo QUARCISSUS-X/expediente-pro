@@ -3,6 +3,7 @@
 import { firmasPorDefecto, puntosSugeridos } from '../calidad';
 import { enlazarRestriccion, generarTarjetas, moverTarjeta } from '../kanban';
 import { resumirRiesgo, simularRiesgo } from '../riesgo';
+import { demostracionCostos } from '../costosDemo';
 import { demostracionGestion } from '../gestionDemo';
 import { type Resultados } from '../types';
 import { difDias, redondear, sumarDias, uid } from '../util';
@@ -62,6 +63,7 @@ export function controlDemostracion(r: Resultados): Control {
     c.cortes.push({ id: uid('cte'), fecha, nombre: `Semana ${i}`, metrados, costoReal: redondear(costo * 1.0), nota: '' });
     prev = fecha;
   }
+  demostracionCostos(r, c);
   // mediciones de rendimiento de las partidas con más mano de obra
   const conMo = [...lb.partidas].filter((b) => b.hhUnidad > 0).sort((a, b) => b.hhUnidad * b.metrado - a.hhUnidad * a.metrado).slice(0, 5);
   for (const b of conMo) {

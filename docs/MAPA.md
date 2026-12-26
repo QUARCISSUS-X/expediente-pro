@@ -39,6 +39,18 @@ CAMPOS_METRADO:10 · parcialMetrado:14 · metradosPorPartida:20 · tipoCambio:28
 ### `src/engine/control.ts` · 18 líneas
 Control de proyectos durante la ejecución. Cada fase vive en su archivo de src/engine/control/;
 
+### `src/engine/costos.ts` · 125 líneas
+Costos de obra: órdenes de compra o servicio (comprometido) y gastos con comprobante o planilla (ejecutado), por recurso y partida.
+RecursoCostoᵗ:6 · RECURSOS_COSTO:7 · EstadoOrdenᵗ:15 · ESTADOS_ORDEN:16 · TipoGastoᵗ:22 · TIPOS_GASTO:23 · Imputacionᵗ:32 · OrdenCostoᵗ:37 · GastoObraᵗ:48 · CostosObraᵗ:59 · costosVacios:64 · normalizarCostos:70 · montoGasto:86 · ordenDe:88 · eliminarOrden:91 · CostoCorteᵗ:98 · costoDeCortes:106
+
+### `src/engine/costosDemo.ts` · 61 líneas
+Costos de demostración: planillas, facturas y órdenes que suman el costo de cada corte, repartidas según el avance y los análisis de precios.
+demostracionCostos:13
+
+### `src/engine/costosResumen.ts` · 240 líneas
+Resumen de costos de obra por recurso, título o partida: presupuestado, comprometido, ejecutado, disponible y ganado; alertas y órdenes desde el kanban.
+AgrupacionCostoᵗ:9 · FilaCostoᵗ:11 · ResumenCostosᵗ:24 · resumirCostos:91 · AlertaCostoᵗ:173 · alertasCostos:183 · ordenesDesdeKanban:222
+
 ### `src/engine/documentos.ts` · 363 líneas
 Documentos de texto (sin IA): memoria descriptiva, carta, EETT, matriz de cumplimiento y reporte de consistencia.
 Bloqueᵗ:9 · Documentoᵗ:22 · NOMBRE_DOC:30 · parrafos:54 · firmasProyecto:69 · filasPie:83 · memoriaDescriptiva:96 · cartaPresentacion:166 · especificacionesTecnicas:218 · matrizCumplimiento:256 · reporteConsistencia:272 · informeObservaciones:292
@@ -67,13 +79,13 @@ demostracionGestion:15
 Punto de entrada del motor: calcula todos los entregables a partir del Proyecto.
 calcularFlete:12 · piesSubpresupuestos:73 · mismoCalculo:111 · recalcular:120 · calcularTodo:125
 
-### `src/engine/informe.ts` · 446 líneas
+### `src/engine/informe.ts` · 464 líneas
 Informe semanal y mensual de obra: arma del periodo elegido el avance, la curva S, el valor ganado, el PPC, las restricciones,
-TipoInformeᵗ:15 · SECCIONES_INFORME:17 · NOMBRE_SECCION:34 · plantillaInicial:37 · Periodoᵗ:50 · periodoDe:67 · periodosConAvance:81 · controlAlCierre:97 · FilaAvanceInformeᵗ:101 · DatosInformeᵗ:113 · datosInforme:156 · OpcionesInformeᵗ:242 · documentoInforme:248 · MARCADORES_INFORME:398 · variablesInforme:408
+TipoInformeᵗ:16 · SECCIONES_INFORME:18 · NOMBRE_SECCION:36 · plantillaInicial:39 · Periodoᵗ:52 · periodoDe:69 · periodosConAvance:83 · controlAlCierre:99 · FilaAvanceInformeᵗ:107 · DatosInformeᵗ:119 · datosInforme:163 · OpcionesInformeᵗ:250 · documentoInforme:256 · MARCADORES_INFORME:416 · variablesInforme:426
 
-### `src/engine/integracion.ts` · 195 líneas
+### `src/engine/integracion.ts` · 197 líneas
 Integración de apartados: un dato se registra una vez y los demás módulos lo leen. Metrado vigente (con los cambios
-metradosVigentes:15 · montoDeCambio:27 · RequerimientoMaterialᵗ:36 · requerimientoMateriales:48 · RestriccionAutoᵗ:82 · restriccionesAutomaticas:89 · todasLasRestricciones:121 · metradoLiberado:131 · contingenciaRiesgo:146 · Pendienteᵗ:155 · centroPendientes:165
+metradosVigentes:16 · montoDeCambio:28 · RequerimientoMaterialᵗ:37 · requerimientoMateriales:49 · RestriccionAutoᵗ:83 · restriccionesAutomaticas:90 · todasLasRestricciones:122 · metradoLiberado:132 · contingenciaRiesgo:147 · Pendienteᵗ:156 · centroPendientes:166
 
 ### `src/engine/integridad.ts` · 192 líneas
 Integridad de los datos del proyecto: referencias rotas, identificadores repetidos y números no válidos.
@@ -125,13 +137,13 @@ demostracionValor:6
 Adicionales, deductivos, ampliaciones y matriz de riesgos.
 ResumenCambiosᵗ:10 · resumirCambios:29 · nivelRiesgo:55 · claseRiesgo:56
 
-### `src/engine/control/demo.ts` · 305 líneas
+### `src/engine/control/demo.ts` · 307 líneas
 Datos de demostración (controlDemostracion) para todas las funciones de control.
-controlDemostracion:19
+controlDemostracion:20
 
-### `src/engine/control/evm.ts` · 191 líneas
+### `src/engine/control/evm.ts` · 199 líneas
 Valor ganado (PMBOK) y Earned Schedule: PV, EV, AC, SPI, CPI, EAC, ES, SPI(t), IEAC(t).
-PuntoEvmᵗ:12 · AvancePartidaᵗ:39 · Evmᵗ:49 · pvPartida:61 · pvALaFecha:68 · cronogramaGanado:75 · curvaPvDiaria:86 · cortesOrdenados:94 · calcularEvm:96 · ejecutadoHasta:186
+PuntoEvmᵗ:13 · AvancePartidaᵗ:40 · Evmᵗ:50 · pvPartida:62 · pvALaFecha:69 · cronogramaGanado:76 · curvaPvDiaria:87 · cortesOrdenados:95 · cambiosACostoDirecto:98 · calcularEvm:103 · ejecutadoHasta:194
 
 ### `src/engine/control/fechas.ts` · 39 líneas
 Utilidades de fechas y días laborables del control.
@@ -149,17 +161,17 @@ crearLineaBase:10
 Last Planner System: plan maestro, fases, lookahead, restricciones, plan semanal, PPC.
 FilaLookaheadᵗ:11 · lookahead:26 · compromisosSugeridos:62 · PpcSemanaᵗ:79 · calcularPpc:88 · ItemParetoᵗ:102 · pareto:109 · causasNoCumplimiento:121 · resumenRestricciones:127 · programarFase:139 · hitosDesdeCronograma:156
 
-### `src/engine/control/modelo.ts` · 457 líneas
+### `src/engine/control/modelo.ts` · 462 líneas
 Modelo de datos de Proyecto.control (línea base, cortes, cambios, riesgos, cuaderno, Last Planner, Lean, Six Sigma y v2.5), controlVacio y normalizarControl.
-PartidaBaseᵗ:13 · LineaBaseᵗ:28 · Corteᵗ:43 · TipoCambioᵗ:52 · EstadoCambioᵗ:53 · Cambioᵗ:54 · RespuestaRiesgoᵗ:67 · Riesgoᵗ:68 · TipoRegistroᵗ:81 · RegistroObraᵗ:82 · Hitoᵗ:100 · CompromisoFaseᵗ:110 · TIPOS_RESTRICCION:120 · Restriccionᵗ:121 · CAUSAS_NO_CUMPLIMIENTO:132 · Compromisoᵗ:147 · SemanaLpsᵗ:159 · Frenteᵗ:167 · Medicionᵗ:178 · GrupoTrabajoᵗ:189 · CATEGORIAS_CARTA:190 · CartaBalanceᵗ:206 · TIPOS_PERDIDA:217 · Perdidaᵗ:218 · ItemInspeccionᵗ:229 · Inspeccionᵗ:234 · PLANTILLAS_INSPECCION:244 · CATEGORIAS_6M:279 · Ishikawaᵗ:280 · FaseDmaicᵗ:287 · AccionDmaicᵗ:288 · ProyectoDmaicᵗ:295 · SerieCalidadᵗ:317 · Controlᵗ:327 · SeccionInformeᵗ:365 · PlantillaInformeᵗ:368 · Adjuntoᵗ:377 · controlVacio:391 · normalizarControl:423
+PartidaBaseᵗ:14 · LineaBaseᵗ:29 · Corteᵗ:44 · TipoCambioᵗ:53 · EstadoCambioᵗ:54 · Cambioᵗ:55 · RespuestaRiesgoᵗ:68 · Riesgoᵗ:69 · TipoRegistroᵗ:82 · RegistroObraᵗ:83 · Hitoᵗ:101 · CompromisoFaseᵗ:111 · TIPOS_RESTRICCION:121 · Restriccionᵗ:122 · CAUSAS_NO_CUMPLIMIENTO:133 · Compromisoᵗ:148 · SemanaLpsᵗ:160 · Frenteᵗ:168 · Medicionᵗ:179 · GrupoTrabajoᵗ:190 · CATEGORIAS_CARTA:191 · CartaBalanceᵗ:207 · TIPOS_PERDIDA:218 · Perdidaᵗ:219 · ItemInspeccionᵗ:230 · Inspeccionᵗ:235 · PLANTILLAS_INSPECCION:245 · CATEGORIAS_6M:280 · Ishikawaᵗ:281 · FaseDmaicᵗ:288 · AccionDmaicᵗ:289 · ProyectoDmaicᵗ:296 · SerieCalidadᵗ:318 · Controlᵗ:328 · SeccionInformeᵗ:368 · PlantillaInformeᵗ:371 · Adjuntoᵗ:380 · controlVacio:394 · normalizarControl:427
 
 ### `src/engine/control/recursos.ts` · 63 líneas
 Histograma semanal de horas-hombre y horas-máquina, plan vs. real.
 SemanaRecursosᵗ:10 · recursosSemanales:20
 
-### `src/engine/control/registroCambios.ts` · 78 líneas
+### `src/engine/control/registroCambios.ts` · 80 líneas
 Nombre de cada cambio del control de obra para la bitácora: qué apartado cambió y si fue registro nuevo, edición o eliminación.
-describirCambioControl:64
+describirCambioControl:66
 
 ### `src/engine/control/sigma.ts` · 136 líneas
 Six Sigma: cartas I-MR, capacidad de proceso, Pareto, Ishikawa, DMAIC.
@@ -179,9 +191,13 @@ Valorizacionᵗ:11 · coeficienteK:34 · calcularValorizaciones:52
 Comparación de dos presupuestos en Excel (totales, partidas e insumos): la usan Versiones y el comando «comparar».
 tablasComparacion:5
 
-### `src/export/control.ts` · 322 líneas
+### `src/export/control.ts` · 324 líneas
 Informe de control de obra: las mismas tablas se ven en pantalla y se exportan a Excel (una hoja por tabla).
-tablaTablero:34 · tablaEvm:91 · tablaAvancePartidas:110 · tablaValorizaciones:126 · tablaCambios:144 · tablaRiesgos:151 · tablaRegistros:158 · tablaRecursos:164 · tablaRestricciones:169 · tablaPlanSemanal:176 · tablaPpc:185 · tablaRendimientos:194 · tablaCartas:199 · tablaPerdidas:207 · tablaInspecciones:215 · tablaCalidad:220 · tablaDmaic:228 · tablaCartaBalanceDetalle:234 · tablasControl:239 · generarXlsxControl:266 · generarXlsxTablas:271
+tablaTablero:35 · tablaEvm:92 · tablaAvancePartidas:111 · tablaValorizaciones:127 · tablaCambios:145 · tablaRiesgos:152 · tablaRegistros:159 · tablaRecursos:165 · tablaRestricciones:170 · tablaPlanSemanal:177 · tablaPpc:186 · tablaRendimientos:195 · tablaCartas:200 · tablaPerdidas:208 · tablaInspecciones:216 · tablaCalidad:221 · tablaDmaic:229 · tablaCartaBalanceDetalle:235 · tablasControl:240 · generarXlsxControl:268 · generarXlsxTablas:273
+
+### `src/export/costos.ts` · 41 líneas
+Hojas de costos del Excel de control: costo por recurso, por título, órdenes y gastos.
+tablasCostos:24
 
 ### `src/export/docx.ts` · 437 líneas
 Exportación a Word (.docx) de los documentos de texto: memoria, EETT, carta, matriz y reporte.
@@ -433,9 +449,9 @@ useControl:12 · opcionesPartidas:22 · opcionesFrentes:26 · opciones:30 · pct
 Puente con la app de escritorio (Electron, carpeta electron/). En el navegador no existe y nada cambia.
 ComandoEscritorioᵗ:5 · InfoPestanaᵗ:16 · ArchivosEscritorioᵗ:36 · escritorio:44 · parametrosInicio:48 · ApiPaginaᵗ:60 · publicarApiPagina:67
 
-### `src/ui/estado.ts` · 243 líneas
+### `src/ui/estado.ts` · 244 líneas
 Estado del proyecto abierto: edición inmutable (immer), deshacer/rehacer y autoguardado en el almacén local.
-Actualizarᵗ:11 · useProyecto:13 · Dialogoᵗ:128 · Contextoᵗ:130 · ModuloIdᵗ:151 · descargar:181 · elegirArchivos:193 · elegirArchivo:204 · leerLogo:215
+Actualizarᵗ:11 · useProyecto:13 · Dialogoᵗ:128 · Contextoᵗ:130 · ModuloIdᵗ:151 · descargar:182 · elegirArchivos:194 · elegirArchivo:205 · leerLogo:216
 
 ### `src/ui/graficos.tsx` · 467 líneas
 Gráficos SVG livianos para los módulos de control (sin librerías externas).
@@ -487,9 +503,13 @@ ModCalidad:22 · Plan:77 · Protocolos:127 · Pncs:225 · Liberacion:329
 Cadena crítica (CCPM): duraciones agresivas, colchón del proyecto, colchones de alimentación y gráfico de fiebre.
 ModCcpm:11
 
-### `src/ui/modulos/Control.tsx` · 662 líneas
+### `src/ui/modulos/Control.tsx` · 664 líneas
 Control de obra (PMBOK): tablero, línea base y avance, valor ganado, valorizaciones, cambios, riesgos, recursos y cuaderno.
-ModControl:20 · SinLineaBase:76 · Tablero:119 · Avance:193 · CurvaControl:293 · ValorGanado:309 · Valorizaciones:349 · Cambios:427 · Riesgos:475 · Recursos:538 · Registros:564 · PartidasDeCambios:619 · TableroObra:659
+ModControl:21 · SinLineaBase:77 · Tablero:120 · Avance:194 · CurvaControl:295 · ValorGanado:311 · Valorizaciones:351 · Cambios:429 · Riesgos:477 · Recursos:540 · Registros:566 · PartidasDeCambios:621 · TableroObra:661
+
+### `src/ui/modulos/Costos.tsx` · 239 líneas
+Costos de obra: resumen por rubro (presupuestado, comprometido, ejecutado, disponible y ganado), órdenes y gastos.
+usePartidas:18 · ModCostos:25 · Resumen:59 · columnaPartida:118 · Filtro:133 · Ordenes:137 · Gastos:191
 
 ### `src/ui/modulos/Cronogramas.tsx` · 118 líneas
 CurvaS:9 · Histograma:48 · ModCronogramas:83
@@ -606,9 +626,9 @@ ModValor:28 · Metas:65 · opcionesAmbito:156 · Alternativas:160 · Matriz:299
 Versiones del presupuesto (oferta, negociado, contractual…): guardar, restaurar, comparar lado a lado por partida, insumo y
 ModVersiones:17
 
-### `src/ui/modulos/registro.ts` · 73 líneas
+### `src/ui/modulos/registro.ts` · 75 líneas
 Registro único de módulos. Para agregar uno:
-ItemNavᵗ:38 · NAV:41 · MODULOS:43
+ItemNavᵗ:39 · NAV:42 · MODULOS:44
 
 ## Línea de comandos — `cli/`
 
@@ -637,7 +657,7 @@ Puente de la barra de pestañas (pestanas.html) con la ventana.
 
 ## Herramientas — `scripts/`
 
-### `scripts/e2e.ts` · 279 líneas
+### `scripts/e2e.ts` · 310 líneas
 Pruebas de extremo a extremo con Playwright sobre dist/index.html (las corre `npm run verificar`).
 
 ### `scripts/extension.mjs` · 44 líneas
@@ -664,6 +684,9 @@ Versión 3.0 (etapa 7 del plan): migración de proyectos 2.x, carga con 2 000 pa
 Versión 2.7 (etapa 1 del plan 3.0): esquema y migraciones, estructura del archivo, bitácora, cronograma incremental y registro de exportadores.
 
 ### `tests/control.test.ts` · 191 líneas
+
+### `tests/costos.test.ts` · 205 líneas
+Costos de obra: costo real de los cortes desde los gastos, resumen por rubro, alertas, órdenes del kanban y compatibilidad.
 
 ### `tests/gestion.test.ts` · 235 líneas
 Versión 3.1: gestión del proyecto (tareas, proyección, revisión del plan, calendario, RACI, .ics e integración).

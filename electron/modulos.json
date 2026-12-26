@@ -22,6 +22,7 @@
   ] },
   { "grupo": "Control de obra", "items": [
     {"id": "control", "texto": "Control y valor ganado", "menu": "Control de obra y valor ganado", "atajo": "Alt+1", "reglas": []},
+    {"id": "costos", "texto": "Costos de obra", "menu": "Costos de obra (órdenes, gastos y resumen por rubro)", "atajo": "CmdOrCtrl+Shift+C", "reglas": []},
     {"id": "gestion", "texto": "Gestión del proyecto", "menu": "Gestión del proyecto (tareas, calendario y responsables)", "atajo": "CmdOrCtrl+Shift+G", "reglas": []},
     {"id": "lps", "texto": "Last Planner", "menu": "Last Planner System", "atajo": "Alt+2", "reglas": []},
     {"id": "ejecucion", "texto": "Ejecución lean", "menu": "Ejecución lean (rendimientos y frentes)", "atajo": "Alt+3", "reglas": []},

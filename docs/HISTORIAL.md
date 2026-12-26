@@ -1,5 +1,16 @@
 # Historial de versiones
 
+## Versión 3.2 – costo real por rubro
+Hasta la 3.1 el costo real era un solo número por corte: se sabía que la obra costaba de más, pero no en qué.
+- **Módulo Costos de obra** (grupo Control de obra, Ctrl+Shift+C en la app) con tres pestañas: resumen por rubro, órdenes y gastos.
+- **Órdenes** de compra o servicio: apartan presupuesto desde que se registran (comprometido). Abierta compromete su monto, o lo facturado si es más; cerrada o anulada, solo lo facturado. «Traer del kanban» crea las órdenes de las tarjetas con número de O/C, sin repetirlas.
+- **Gastos** con factura, boleta, planilla o nota de crédito (resta). Con orden, el recurso y la partida son los de la orden.
+- **Resumen** por recurso (mano de obra, materiales, equipos, subcontratos), por título o por partida: presupuestado (línea base más cambios aprobados), comprometido, ejecutado, disponible, valor ganado y variación al último corte (no se calcula si algún corte tiene su costo escrito a mano, porque no se sabe a qué rubro va). Los gastos generales van aparte, porque el valor ganado se mide contra el costo directo.
+- **Costo real de los cortes:** si el campo está vacío, sale de los gastos a costo directo desde el corte anterior. Un monto escrito a mano sigue mandando, así que los proyectos anteriores no cambian.
+- **Alertas:** rubros pasados del presupuesto, órdenes facturadas de más, documentos repetidos, y gastos sin partida o sin fecha. También salen en el Centro de pendientes.
+- **Salidas:** sección «Costos por rubro» del informe de obra y hojas Costos por recurso, Costos por título, Órdenes y Gastos del Excel de control. Las plantillas de informe ya guardadas no la incluyen hasta que se agregue.
+- Código: `src/engine/{costos,costosResumen,costosDemo}.ts`, `src/export/costos.ts`, `src/ui/modulos/Costos.tsx`. Pruebas en `tests/costos.test.ts`.
+
 ## Versión 3.1.1 – arreglos
 - **Avisos con el conteo correcto:** «Generar tarjetas» del Kanban podía decir que no había tarjetas nuevas aunque sí las agregaba. La causa estaba en la función común de edición, así que también quedan corregidos los puntos de inspección sugeridos, la importación de precios, los errores al aplicar una alternativa de valor y las acciones de la cinta (duplicar, cambiar de nivel).
 - **Bitácora del control de obra:** los cambios de cortes, restricciones, plan semanal, calidad, kanban, tareas y demás apartados quedan anotados con su nombre («Restricciones: registro nuevo»). También aplicar o deshacer una alternativa de valor y cargar o borrar los datos de control.

@@ -8,6 +8,7 @@ import {
   resumirCambios, type Adjunto, type PlantillaInforme, type SeccionInforme, type Tablero,
 } from './control';
 import { type Bloque, type Documento, firmasProyecto } from './documentos';
+import { resumirCostos, type ResumenCostos } from './costosResumen';
 import { ESTADOS_TAREA } from './gestion';
 import type { Logo, Resultados } from './types';
 import { fechaCorta, fechaLarga, fmt, num, redondear, sumarDias } from './util';
@@ -19,6 +20,7 @@ export const SECCIONES_INFORME: { id: SeccionInforme; nombre: string }[] = [
   { id: 'avance', nombre: 'Avance físico por partida' },
   { id: 'curva', nombre: 'Curva S programada contra real' },
   { id: 'evm', nombre: 'Valor ganado (PV, EV, AC, SPI, CPI)' },
+  { id: 'costos', nombre: 'Costos por rubro (comprometido y ejecutado)' },
   { id: 'valorizacion', nombre: 'Valorización del mes' },
   { id: 'ppc', nombre: 'Plan semanal: PPC y causas de no cumplimiento' },
   { id: 'restricciones', nombre: 'Restricciones' },
@@ -95,7 +97,11 @@ const dentro = (f: string | undefined, p: Periodo) => !!f && f >= p.inicio && f 
 
 /** El control tal como estaba al cierre del periodo (los cortes posteriores no cuentan). */
 export function controlAlCierre(c: Control, fin: string): Control {
-  return { ...c, cortes: c.cortes.filter((k) => k.fecha <= fin) };
+  const gastos = c.costos.gastos.filter((g) => !!g.fecha && g.fecha <= fin);
+  const usadas = new Set(gastos.map((g) => g.ordenId));
+  // una orden posterior con gastos del periodo se conserva (de ella salen su recurso y su partida), pero solo compromete lo facturado
+  const ordenes = c.costos.ordenes.flatMap((o) => (o.fecha <= fin ? [o] : usadas.has(o.id) ? [{ ...o, estado: 'cerrada' as const }] : []));
+  return { ...c, cortes: c.cortes.filter((k) => k.fecha <= fin), costos: { ordenes, gastos } };
 }
 
 export interface FilaAvanceInforme {
@@ -120,6 +126,7 @@ export interface DatosInforme {
   curva: { etiqueta: string; plan: number; real: number | null }[];
   cortes: { nombre: string; fecha: string; pv: number; ev: number; ac: number | null; spi: number; cpi: number | null }[];
   bac: number;
+  costos: ResumenCostos | null; // null = sin órdenes ni gastos registrados
   valorizacion: ReturnType<typeof calcularValorizaciones>[number] | null;
   ppc: { semana: string; comprometidos: number; cumplidos: number; ppc: number | null }[];
   causas: { causa: string; veces: number; pct: number }[];
@@ -217,6 +224,7 @@ export function datosInforme(r: Resultados, periodo: Periodo): DatosInforme {
     curva,
     cortes: puntos.map((p) => ({ nombre: p.nombre, fecha: p.fecha, pv: p.pv, ev: p.ev, ac: p.ac, spi: p.spi, cpi: p.cpi })),
     bac: evm?.bac ?? 0,
+    costos: cc.costos.ordenes.length || cc.costos.gastos.length ? resumirCostos(r, cc, 'recurso') : null,
     valorizacion,
     ppc: ppcSem.map((s) => ({ semana: fechaCorta(s.lunes), comprometidos: s.total, cumplidos: s.cumplidos, ppc: s.ppc })),
     causas: pareto(causasMap).map((x) => ({ causa: x.clave, veces: x.valor, pct: x.pct })),
@@ -307,6 +315,16 @@ export function documentoInforme(r: Resultados, d: DatosInforme, op: OpcionesInf
         b.push({ t: 'tabla', cabecera: ['Corte', 'Fecha', 'PV', 'EV', 'AC', 'SPI', 'CPI'], anchos: [22, 12, 15, 15, 15, 10, 10], alinear: ['l', 'c', 'r', 'r', 'r', 'r', 'r'],
           filas: d.cortes.map((k) => [k.nombre, fechaCorta(k.fecha), fmt(k.pv), fmt(k.ev), k.ac === null ? '—' : fmt(k.ac), ind(k.spi), ind(k.cpi)]) });
         break;
+      case 'costos': {
+        h('Costos por rubro');
+        const k = d.costos;
+        if (!k) { b.push({ t: 'p', texto: 'Sin órdenes ni gastos registrados al cierre del periodo.' }); break; }
+        const filas = [...k.filas, k.directo, k.gastosGenerales, k.total];
+        b.push({ t: 'p', texto: `Montos en ${mon} sin IGV al cierre del periodo. Comprometido: órdenes y gastos sin orden. Variación: valor ganado menos lo ejecutado al último corte.` });
+        b.push({ t: 'tabla', cabecera: ['Rubro', 'Presupuestado', 'Comprometido', 'Ejecutado', 'Disponible', 'Variación'], anchos: [25, 15, 15, 15, 15, 15], alinear: ['l', 'r', 'r', 'r', 'r', 'r'], negritas: [k.filas.length, filas.length - 1],
+          filas: filas.map((x) => [x.nombre, fmt(x.presupuestado), fmt(x.comprometido), fmt(x.ejecutado), fmt(x.disponible), x.variacion === null ? '—' : fmt(x.variacion)]) });
+        break;
+      }
       case 'valorizacion': {
         h('Valorización del mes');
         const v = d.valorizacion;

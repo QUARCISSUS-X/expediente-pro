@@ -30,10 +30,12 @@ const NOMBRES: Record<keyof Control, string> = {
   plantillasInforme: 'Plantillas de informe',
   adjuntos: 'Fotos y adjuntos',
   gestion: 'Gestión del proyecto',
+  costos: 'Costos de obra',
 };
 
 const PARTES: Partial<Record<keyof Control, Record<string, string>>> = {
   calidad: { puntos: 'Plan de inspección', protocolos: 'Protocolos', pnc: 'Producto no conforme' },
+  costos: { ordenes: 'Órdenes de compra y servicio', gastos: 'Gastos de obra' },
   gestion: { tareas: 'Tareas', eventos: 'Eventos del calendario', equipo: 'Equipo', raci: 'Matriz RACI', comunicaciones: 'Plan de comunicaciones' },
 };
 
